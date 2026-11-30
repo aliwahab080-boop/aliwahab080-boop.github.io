@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salima Transfert - International</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f2f2f2;color:#111;padding-bottom:90px}
+.top{background:#b5e800;padding:18px 16px 22px;border-radius:0 0 22px 22px}
+.top h1{margin:0;font-size:30px}.top p{margin:4px 0 0;font-size:16px}
+.card{margin:12px;background:#fff;border-radius:18px;padding:16px;box-shadow:0 2px 8px #0001}
+.green{background:#111;color:#b5e800;border:none;border-radius:12px;padding:14px;font-weight:900;width:100%;font-size:16px}
+.lime{background:#b5e800;color:#000;border:none;border-radius:12px;padding:13px;font-weight:900;width:100%;font-size:15px}
+input,select{width:100%;padding:13px;margin:7px 0;border-radius:12px;border:1px solid #ddd;background:#fff;font-size:15px}
+label{font-size:13px;color:#666}.row{display:flex;gap:10px}.row>*{flex:1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gbtn{background:#fff;border-radius:14px;padding:16px;text-align:center;box-shadow:0 2px 8px #0001;font-size:14px;border:none}.gbtn b{display:block;font-size:16px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;padding:8px 0}.nav button{flex:1;background:none;border:none;color:#777;font-size:12px}.nav button.on{color:#000;font-weight:900}
+.hide{display:none}.pill{display:inline-block;background:#eee;padding:7px 13px;border-radius:20px;font-size:13px;margin:3px;cursor:pointer}.pill.on{background:#111;color:#b5e800;font-weight:800}
+.hist{border-left:4px solid #b5e800;padding:10px;background:#f9f9f9;border-radius:10px;margin:8px 0}
+.pack{border:2px solid #111;border-radius:14px;padding:12px;margin-top:10px}
+</style></head><body>
+<div class="top"><h1>💚 Salima</h1><p id="userTop">Admin: +227 99 96 37 77 • Connecte-toi avec Pi</p></div>
+
+<div id="p-home">
+<div class="card"><div style="display:flex;justify-content:space-between"><span>Solde Pi</span><button onclick="toggleBal()" id="eyeBtn" style="background:#eee;border:none;border-radius:20px;padding:6px 10px">👁️ MASQUER</button></div>
+<h1 id="balPi" style="color:#111;margin:6px 0">10.00 Pi</h1><div id="balXof" style="font-size:18px">12 000 FCFA</div>
+<div style="color:#666;font-size:13px;margin-top:8px">Taux : 1 Pi = 1 200 FCFA • Niamey • <span id="monPack">Pack: DÉCOUVERTE</span></div>
+<button class="green" id="btnLogin" onclick="loginPi()" style="margin-top:12px">🟣 SE CONNECTER AVEC PI</button>
+</div>
+<div class="grid" style="padding:0 12px">
+<button class="gbtn" onclick="go('envoyer')">💸<b>ENVOYER</b>Vrai Pi</button>
+<button class="gbtn" onclick="go('recevoir')">📥<b>RECEVOIR</b>Retrait</button>
+<button class="gbtn" onclick="go('historique')">📜<b>HISTORIQUE</b>Mes envois</button>
+<button class="gbtn" onclick="go('pack')">📦<b>PACK</b>Famille / Business</button>
+</div>
+<div class="card"><button class="lime" onclick="window.open('https://wa.me/22799963777')">💬 WhatsApp Salima - 99 96 37 77</button></div>
+<div class="card"><b>Services Rapides</b><div style="margin-top:10px"><span class="pill">NITA</span><span class="pill">AMANA</span><span class="pill">Airtel Money</span><span class="pill">Moov Money</span><span class="pill">Zamani</span><span class="pill">NIGELEC</span><span class="pill">NDE Eau</span><span class="pill">Visa</span><span class="pill">MasterCard</span><span class="pill">Wave</span><span class="pill">Pi → XOF</span><span class="pill">Pi → USDT</span></div></div>
+<div class="card"><b>🌍 Salima Transfert International</b><br><small style="color:#666">Compte à Compte • Virement Bancaire • Tous les pays du monde</small><br><button class="green" style="margin-top:10px" onclick="go('envoyer');setType('INTERNATIONAL')">🌍 TRANSFERT INTERNATIONAL</button></div>
+</div>
+
+<div id="p-envoyer" class="hide"><div class="card"><h3>💸 Envoyer - Salima International</h3>
+<div id="destInfo">Destinataire : <b>Aucun - choisis dans Contacts</b></div>
+
+<label>Type de Transfert</label><div>
+<span class="pill on" id="tNATIONAL" onclick="setType('NATIONAL')">🇳🇪 National</span>
+<span class="pill" id="tCOMPTE" onclick="setType('COMPTE')">👥 Compte à Compte</span>
+<span class="pill" id="tINTER" onclick="setType('INTERNATIONAL')">🌍 International</span>
+<span class="pill" id="tBANQUE" onclick="setType('BANQUE')">🏦 Virement Bancaire</span>
+</div><input type="hidden" id="typeTransfert" value="NATIONAL">
+
+<label>Service / Méthode de réception</label><div>
+<span class="pill on" id="sNITA" onclick="setServ('NITA')">NITA</span>
+<span class="pill" id="sAMANA" onclick="setServ('AMANA')">AMANA</span>
+<span class="pill" id="sPI" onclick="setServ('PI')">💜 PI WALLET</span>
+<span class="pill" id="sAIRTEL" onclick="setServ('Airtel Money')">Airtel Money</span>
+<span class="pill" id="sMOOV" onclick="setServ('Moov Money')">Moov Money</span>
+<span class="pill" id="sZAMANI" onclick="setServ('Zamani')">Zamani</span>
+<span class="pill" id="sNIGELEC" onclick="setServ('NIGELEC')">NIGELEC</span>
+<span class="pill" id="sNDE" onclick="setServ('NDE Eau')">NDE Eau</span>
+<span class="pill" id="sVISA" onclick="setServ('Visa')">Visa</span>
+<span class="pill" id="sMASTERCARD" onclick="setServ('MasterCard')">MasterCard</span>
+<span class="pill" id="sWAVE" onclick="setServ('Wave')">Wave</span>
+</div><input type="hidden" id="service" value="NITA">
+
+<label>Nom destinataire</label><input id="benNom" placeholder="Nom complet destinataire">
+<label id="labelTel">Numéro / @pseudo Pi</label><input id="benTel" placeholder="@pseudo ou +227...">
+<label>Numéro WhatsApp du bénéficiaire (pour lui envoyer le reçu)</label><input id="benWhats" placeholder="Ex: +227 99 00 00 00 - si différent du numéro ci-dessus">
+
+<div id="compteBox" class="hide"><label>Numéro Compte Salima du destinataire</label><input id="compteSalima" placeholder="Ex: SAL 99 96 37 77 / @pseudo Salima"></div>
+
+<div id="banqueBox" class="hide">
+<label>Banque du destinataire</label><select id="banque"><option value="">Choisir la banque...</option><option>BOA - Bank Of Africa</option><option>Ecobank</option><option>BIA Niger</option><option>Banque Atlantique</option><option>Coris Bank</option><option>UBA</option><option>Orabank</option><option>First Bank Nigeria</option><option>GTBank</option><option>Access Bank</option><option>BNP Paribas</option><option>Société Générale</option><option>Autre Banque</option></select>
+<label>Numéro de Compte / IBAN</label><input id="iban" placeholder="Ex: NE02 1234... / IBAN FR76...">
+<label>Code SWIFT / BIC</label><input id="swift" placeholder="Ex: ECOCNENI">
+</div>
+
+<label>Montant</label><div class="row"><input id="montant" type="number" placeholder="Montant" value="1" oninput="calc()"><select id="devise" onchange="calc()"><option value="Pi">Pi</option><option value="FCFA">FCFA</option><option value="EUR">EUR</option><option value="USD">USD</option></select></div>
+<label>Pays de destination</label><select id="pays" onchange="checkNiger();calc()"><option value="Niger">🇳🇪 Niger</option><option>Nigeria</option><option>Ghana</option><option>Bénin</option><option>Togo</option><option>Burkina Faso</option><option>Mali</option><option>Sénégal</option><option>Côte d'Ivoire</option><option>Cameroun</option><option>Guinée</option><option>Maroc</option><option>Algérie</option><option>Tunisie</option><option>Égypte</option><option>France</option><option>Belgique</option><option>Suisse</option><option>Allemagne</option><option>Italie</option><option>Espagne</option><option>Royaume-Uni</option><option>USA</option><option>Canada</option><option>Turquie</option><option>Émirats Arabes Unis</option><option>Chine</option><option>Inde</option><option>Autre Pays - Monde Entier</option></select>
+<div id="nigerBox"><label>Ville</label><input id="ville" list="villes" placeholder="Niamey, Maradi..."><datalist id="villes"><option>Niamey</option><option>Dosso</option><option>Maradi</option><option>Zinder</option><option>Tahoua</option><option>Agadez</option><option>Tillabéri</option><option>Diffa</option><option>Gaya</option><option>Birni N'Konni</option><option>Tessaoua</option></datalist></div>
+<div id="calcul" style="font-weight:800;margin:8px 0">Frais: 0 • Total: 0</div>
+<label>Code PIN (1234)</label><input id="pin" type="password" placeholder="1234" maxlength="4">
+<label>Tu payes avec</label><select id="payMethod"><option value="Pi">🟣 Pi Wallet</option><option value="Visa">💳 Visa</option><option value="MasterCard">💳 MasterCard</option><option value="Wave">🌊 Wave</option><option value="Airtel">📱 Airtel Money</option><option value="Moov">📱 Moov Money</option><option value="Zamani">📱 Zamani</option></select>
+<button class="green" onclick="envoyerVrai()">🟣 PAYER AVEC PI WALLET - VRAI PAIEMENT</button>
+<button class="lime" style="margin-top:10px" onclick="envoyerDemo()">📝 ENVOYER EN DÉMO (Sans Wallet)</button>
+<div id="msgEnv" style="margin-top:10px;text-align:center"></div>
+
+<!-- ===== RECU ===== -->
+<div id="recuBox" class="hide" style="border:2px solid #111;border-radius:14px;padding:14px;margin-top:12px;background:#fffbeb;text-align:left">
+<h3 style="text-align:center;margin:0">🧾 REÇU SALIMA</h3><p style="text-align:center;margin:4px 0">Salima Transfert • +227 99 96 37 77 • Niamey, Niger</p><hr>
+<div id="recuContent"></div><hr>
+<button class="green" onclick="envoyerRecuBeneficiaire('whatsapp')">💬 ENVOYER REÇU AU BÉNÉFICIAIRE - WHATSAPP</button>
+<button class="lime" style="margin-top:8px" onclick="envoyerRecuBeneficiaire('sms')">📱 ENVOYER REÇU AU BÉNÉFICIAIRE - SMS</button>
+<button class="lime" style="margin-top:8px" onclick="window.print()">🖨️ IMPRIMER REÇU</button>
+</div>
+
+</div></div>
+
+<div id="p-recevoir" class="hide"><div class="card"><h3>📥 Recevoir</h3><div style="border:2px dashed #111;padding:14px;border-radius:12px;text-align:center"><b style="font-size:22px" id="codeDemo">Code : SAL4821</b><br><span id="recvDemo">Montant : 50 000 FCFA<br>Ville : Niamey</span></div><button class="lime" style="margin-top:12px" onclick="shareRecv()">💬 PARTAGER SUR WHATSAPP</button></div></div>
+<div id="p-pack" class="hide"><div class="card"><h3>📦 Pack Salima</h3>
+<div class="pack"><b>💚 DÉCOUVERTE - 0 Pi</b><br>3 envois gratuits<br><button class="lime" onclick="choisirPack('DÉCOUVERTE',0)">ACTIVER</button></div>
+<div class="pack"><b>🧡 FAMILLE - 5 Pi / mois</b><br>Envois illimités Niger, 0 frais<br><button class="green" onclick="payerPack('FAMILLE',5)">PAYER 5 Pi - VRAI PAIEMENT</button></div>
+<div class="pack" style="background:#fffbeb"><b>💛 BUSINESS - 20 Pi / mois ⭐</b><br>Tout illimité + Agence<br><button class="green" onclick="payerPack('BUSINESS',20)">PAYER 20 Pi - VRAI PAIEMENT</button></div>
+</div></div>
+<div id="p-historique" class="hide"><div class="card"><h3>📜 Historique</h3><div id="histList"></div><div id="emptyHist" style="color:#888;text-align:center;padding:20px">Aucun envoi.</div></div></div>
+<div id="p-contacts" class="hide"><div class="card"><h3>👥 Contacts</h3><input id="searchC" placeholder="🔍 Rechercher..." oninput="renderContacts()"><div id="contactList" style="margin-top:10px"></div></div><div class="card"><h3>➕ Ajouter Client</h3><input id="cNom" placeholder="Nom"><input id="cTel" placeholder="+227..."><button class="green" onclick="addContact()">Enregistrer</button></div></div>
+
+<div class="nav">
+<button onclick="go('home')" id="n-home" class="on">🏠<br>Accueil</button>
+<button onclick="go('envoyer')" id="n-envoyer">💸<br>Envoyer</button>
+<button onclick="go('recevoir')" id="n-recevoir">📥<br>Recevoir</button>
+<button onclick="go('pack')" id="n-pack">📦<br>Pack</button>
+<button onclick="go('historique')" id="n-historique">📜<br>Historique</button>
+<button onclick="go('contacts')" id="n-contacts">👥<br>Contacts</button>
+</div>
+<script>
+const SERVER_URL = "https://salima-serveur.onrender.com";
+try{ Pi.init({version:"2.0", sandbox:false}); }catch(e){}
+let hidden=false, solde=10, monPseudo="", monPack="DÉCOUVERTE";
+let hist=[]; let contacts=[]; let dernierRecu=""; let dernierTel="";
+try{ hist=JSON.parse(localStorage.getItem('salima_hist')||'[]'); contacts=JSON.parse(localStorage.getItem('salima_contacts')||'[]'); }catch(e){}
+function go(p){['home','envoyer','recevoir','pack','historique','contacts'].forEach(x=>{let el=document.getElementById('p-'+x); if(el) el.classList.toggle('hide',x!==p); let n=document.getElementById('n-'+x); if(n) n.classList.toggle('on',x===p)});window.scrollTo(0,0);renderHist();renderContacts()}
+function toggleBal(){hidden=!hidden;document.getElementById('balPi').innerText=hidden?'••••••':solde.toFixed(2)+' Pi';document.getElementById('balXof').innerText=hidden?'••••••':(solde*1200).toLocaleString()+' FCFA';document.getElementById('eyeBtn').innerText=hidden?'👁️ AFFICHER':'👁️ MASQUER'}
+function setServ(s){document.getElementById('service').value=s;['NITA','AMANA','PI','AIRTEL','MOOV','ZAMANI','NIGELEC','NDE','VISA','MASTERCARD','WAVE'].forEach(k=>{let el=document.getElementById('s'+k); if(el) el.className='pill'+(s===k?' on':'')});}
+function setType(t){document.getElementById('typeTransfert').value=t;document.getElementById('tNATIONAL').className='pill'+(t==='NATIONAL'?' on':'');document.getElementById('tCOMPTE').className='pill'+(t==='COMPTE'?' on':'');document.getElementById('tINTER').className='pill'+(t==='INTERNATIONAL'?' on':'');document.getElementById('tBANQUE').className='pill'+(t==='BANQUE'?' on':'');document.getElementById('banqueBox').classList.toggle('hide',t!=='BANQUE');document.getElementById('compteBox').classList.toggle('hide',t!=='COMPTE');document.getElementById('labelTel').innerText=t==='COMPTE'?'Pseudo Salima du destinataire':t==='BANQUE'?'Téléphone du bénéficiaire':'Numéro / @pseudo Pi';calc();}
+function checkNiger(){document.getElementById('nigerBox').style.display=document.getElementById('pays').value==='Niger'?'block':'none'}
+function calc(){let m=parseFloat(document.getElementById('montant').value||0),d=document.getElementById('devise').value;let fcfa=d==='Pi'?m*1200:d==='EUR'?m*655:d==='USD'?m*600:m;let type=document.getElementById('typeTransfert').value;let frais=0;if(type==='COMPTE')frais=0;else if(type==='BANQUE')frais=fcfa<=50000?2000:3000;else if(type==='INTERNATIONAL')frais=fcfa<=10000?1000:fcfa<=50000?1500:2500;else frais=fcfa<=10000?500:fcfa<=50000?1000:1500;document.getElementById('calcul').innerText='Type: '+type+' • Montant: '+fcfa.toLocaleString()+' FCFA • Frais: '+frais+' • Total: '+(fcfa+frais).toLocaleString();return{frais,fcfa}}
+function updateSolde(){document.getElementById('balPi').innerText=solde.toFixed(2)+' Pi';document.getElementById('balXof').innerText=(solde*1200).toLocaleString()+' FCFA';}
+async function loginPi(){try{let a=await Pi.authenticate(['username','payments'],()=>{});monPseudo="@"+a.user.username;document.getElementById('userTop').innerText="Bonjour "+monPseudo+" 👋 • Salima";document.getElementById('btnLogin').innerText="✅ Connecté : "+monPseudo;alert("Bienvenue "+monPseudo+" !");}catch(e){alert("Ouvre dans Pi Browser pour te connecter");}}
+async function payerVraiPi(montant, memo, onSuccess){if(!monPseudo){await loginPi();}try{await Pi.createPayment({amount:montant,memo:memo,metadata:{memo:memo}},{onReadyForServerApproval:async(paymentId)=>{await fetch(SERVER_URL+'/approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paymentId}))},onReadyForServerCompletion:async(paymentId,txid)=>{await fetch(SERVER_URL+'/complete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paymentId,txid})});onSuccess(txid)},onCancel:()=>{document.getElementById('msgEnv').innerHTML='<b style="color:red">❌ Paiement annulé</b>'},onError:(e)=>{alert("Erreur Pi: "+JSON.stringify(e))}})}catch(e){alert("Erreur: "+e.message)}}
+function cleanTel(t){return (t||"").replace(/[^0-9+]/g,"").replace(/^00/,"+");}
+function afficherRecu(item){
+  let txt="🧾 RECU SALIMA TRANSFERT\n--------------------------\nBonjour "+item.ben+",\nVous avez recu un transfert Salima !\n\nCode de retrait: "+item.code+"\nDestinataire: "+item.ben+"\nType: "+(item.type||'NATIONAL')+"\nService: "+item.service+"\nPays: "+item.pays+" - "+(item.ville||'')+"\nMontant: "+item.montant+" "+item.devise+"\nFrais: "+(item.frais||0)+" FCFA\nDate: "+item.date+"\nStatut: "+item.status+"\n"+(item.banque?"Banque: "+item.banque+"\n":"")+(item.iban?"Compte / IBAN: "+item.iban+"\n":"")+(item.txid?"Ref Pi: "+item.txid+"\n":"")+"\nPresentez ce code + votre piece d'identite pour retirer.\nMerci d'utiliser Salima 💚\nAgence Salima - WhatsApp +227 99 96 37 77";
+  dernierRecu=txt;
+  let telWhats=document.getElementById('benWhats').value||document.getElementById('benTel').value;
+  dernierTel=cleanTel(telWhats);
+  document.getElementById('recuContent').innerHTML=txt.replace(/\n/g,'<br>');
+  document.getElementById('recuBox').classList.remove('hide');
+  document.getElementById('recuBox').scrollIntoView();
+}
+function envoyerRecuBeneficiaire(mode){
+  if(!dernierRecu){alert("Fais d'abord un envoi pour avoir un reçu");return;}
+  if(!dernierTel){alert("Mets le numéro WhatsApp du bénéficiaire");return;}
+  let num=dernierTel.replace("+","");
+  if(mode==='whatsapp'){ window.open('https://wa.me/'+num+'?text='+encodeURIComponent(dernierRecu)); }
+  else { window.location.href='sms:'+dernierTel+'?body='+encodeURIComponent(dernierRecu); }
+}
+async function envoyerVrai(){
+  if(document.getElementById('pin').value!=='1234'){document.getElementById('msgEnv').innerHTML='<b style="color:red">❌ PIN incorrect (1234)</b>';return;}
+  let m=parseFloat(document.getElementById('montant').value); let dest=document.getElementById('benNom').value||document.getElementById('benTel').value;
+  if(!m||!dest){alert("Mets nom + montant");return;}
+  let type=document.getElementById('typeTransfert').value;
+  if(type==='BANQUE' && !document.getElementById('iban').value){alert("Mets le numéro de compte / IBAN");return;}
+  let info=calc();
+  let montantPi=document.getElementById('devise').value==='Pi'?m:document.getElementById('devise').value==='EUR'?(m*655)/1200:document.getElementById('devise').value==='USD'?(m*600)/1200:m/1200;
+  document.getElementById('msgEnv').innerHTML='⏳ Ouverture du Wallet Pi...';
+  await payerVraiPi(montantPi,"Salima "+type+" vers "+dest,(txid)=>{
+    solde-=montantPi; updateSolde();
+    let code='SAL'+Math.floor(1000+Math.random()*9000);
+    let item={code,ben:dest,montant:m,devise:document.getElementById('devise').value,pays:document.getElementById('pays').value,ville:document.getElementById('ville').value||'Niamey',service:document.getElementById('service').value,type:type,banque:document.getElementById('banque')?document.getElementById('banque').value:'',iban:document.getElementById('iban')?document.getElementById('iban').value:'',frais:info.frais,txid:txid,date:new Date().toLocaleString('fr-FR'),status:'Success - '+type};
+    hist.unshift(item); try{localStorage.setItem('salima_hist',JSON.stringify(hist))}catch(e){}
+    document.getElementById('msgEnv').innerHTML='<b style="color:green">✅ '+type+' RÉUSSI ! Code: '+code+'</b>'; renderHist(); afficherRecu(item);
+  });
+}
+async function payerPack(nom,prix){await payerVraiPi(prix,"Pack Salima "+nom,(txid)=>{solde-=prix;updateSolde();monPack=nom;document.getElementById('monPack').innerText="Pack: "+nom+" ✅";alert("🎉 Pack "+nom+" activé ! Tx: "+txid)});}
+function envoyerDemo(){let m=parseFloat(document.getElementById('montant').value);let dest=document.getElementById('benNom').value||'Client';if(!m){alert("Mets montant");return;}let type=document.getElementById('typeTransfert').value;let info=calc();solde-=m;updateSolde();let code='SAL'+Math.floor(1000+Math.random()*9000);let item={code,ben:dest,montant:m,devise:'Pi',pays:document.getElementById('pays').value,ville:'Niamey',service:document.getElementById('service').value,type:type,frais:info.frais,date:new Date().toLocaleString('fr-FR'),status:'Démo
