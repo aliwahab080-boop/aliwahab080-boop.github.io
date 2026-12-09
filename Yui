@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SALIMA - Convertir Pi + Envoyer Argent</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#0d0d0d;color:#fff;padding-bottom:90px}
+.top{padding:16px 24px;background:#0a0a0a;display:flex;justify-content:space-between;align-items:center;max-width:1180px;margin:0 auto}
+.logo{font-weight:900;font-size:26px;color:#7ab800}.logo span{color:#fff;font-size:12px;display:block;font-weight:400}
+.wrap{max-width:1180px;margin:0 auto;padding:12px}
+.card{background:#151515;border:1px solid #262626;border-radius:18px;padding:22px;overflow:hidden}
+.green{background:#7ab800;color:#000;border:none;border-radius:12px;padding:16px 10px;font-weight:900;width:100%;font-size:16px;white-space:normal;line-height:1.3;cursor:pointer}
+.orange{background:#ffaa00;color:#000;border:none;border-radius:12px;padding:16px 10px;font-weight:900;width:100%;font-size:16px;cursor:pointer}
+input,select{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:1px solid #333;background:#1e1e1e;color:#fff;font-size:15px}
+label{font-size:13px;color:#aaa}.pill{display:inline-block;background:#262626;padding:9px 14px;border-radius:20px;font-size:13px;margin:4px 3px;cursor:pointer}.pill.on{background:#7ab800;color:#000;font-weight:800}
+.tab{display:flex;gap:10px;margin-bottom:16px}.tab button{flex:1;padding:14px;border-radius:14px;border:1px solid #333;background:#1c1c1c;color:#fff;font-weight:800;cursor:pointer}.tab button.on{background:#7ab800;color:#000}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;border-top:2px solid #7ab800;padding:10px 0 14px;z-index:999;max-width:1180px;margin:0 auto}.nav button{flex:1;background:none;border:none;color:#aaa;font-size:12px;cursor:pointer}.nav button.on{color:#7ab800;font-weight:900}
+.hide{display:none}.fee{font-size:14px;color:#7ab800;line-height:1.6;background:#0f1a00;padding:12px;border-radius:10px;margin:12px 0}.hist{border-left:3px solid #7ab800;padding:12px;background:#1d1d1d;border-radius:10px;margin:8px 0;font-size:14px;line-height:1.6}
+.wait{border-left-color:#ffaa00!important}.done{border-left-color:#25D366!important}
+.small{font-size:12px;color:#999}.sec{font-size:12px;color:#7ab800;font-weight:800;margin-top:14px}
+.grid{display:grid;grid-template-columns:1fr;gap:16px}.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.kpi div{background:#151515;border:1px solid #262626;border-radius:14px;padding:14px;text-align:center}.kpi b{font-size:17px;color:#7ab800}.kpi span{font-size:12px;color:#999;display:block}
+.check{display:flex;align-items:center;gap:10px;background:#1e1e1e;padding:12px;border-radius:10px;margin:8px 0;font-size:14px}.check input{width:20px;height:20px;margin:0}
+@media(min-width:900px){.grid{grid-template-columns:1.6fr 1fr;align-items:start}.kpi{grid-template-columns:1fr 1fr 1fr 1fr}.form2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.full{grid-column:1/3}}
+</style></head><body>
+
+<div class="top"><div class="logo">SALIMA<span>Convertir Pi + Envoyer Argent 🌍</span></div><div style="text-align:right;font-size:14px">📞 99 96 37 77<br><a href="https://wa.me/22799963777" style="color:#7ab800">WhatsApp</a></div></div>
+
+<div class="wrap">
+<div class="kpi"><div><b>🔄 Convertir Pi</b><span>Pi → FCFA / € / $</span></div><div><b>💸 Envoyer Argent</b><span>Compte → Compte</span></div><div><b>19 Pays</b><span>National + International</span></div><div><b>⚡ 5 min</b><span>Envoi moyen</span></div></div>
+
+<div class="tab">
+<button id="tabPi" class="on" onclick="switchMode('pi')">🔄 CONVERTIR MON Pi</button>
+<button id="tabEnvoi" onclick="switchMode('envoi')">💸 ENVOYER L'ARGENT</button>
+</div>
+
+<!-- ===== MODE 1 : CONVERTIR Pi ===== -->
+<div id="modePi">
+<div class="grid">
+<div class="card">
+<h2 style="margin:0">🔄 CONVERTIR MON Pi → Argent</h2>
+<label>Combien de Pi tu veux convertir ?</label>
+<input id="nbPi" type="number" placeholder="Ex: 10" oninput="calcPi()">
+<div class="form2">
+<div><div class="sec">📍 PAYS DE RÉCEPTION</div><select id="paysPi" onchange="changePays('Pi')"></select></div>
+<div><div class="sec">🏙️ VILLE</div><input id="villePi" list="listeVillesPi" value="Niamey"><datalist id="listeVillesPi"></datalist></div>
+</div>
+<div class="sec">💳 COMMENT RECEVOIR ?</div><div id="opsPi"></div>
+<div class="sec">👤 TES INFOS</div>
+<div class="form2"><div><label>Nom complet</label><input id="nomPi" placeholder="Ex: Aicha Moussa"></div><div><label>Numéro / IBAN / Carte</label><input id="telPi" placeholder="Ex: 90 12 34 56"></div><div class="full"><label>Preuve Pi (TxID)</label><input id="preuvePi" placeholder="Colle ton TxID Pi"></div></div>
+<div class="fee" id="resPi">Entre ton Pi pour voir ta conversion.</div>
+<button class="green" onclick="lancerPi()">🔄 CONVERTIR MON Pi — CRÉER MA CONVERSION</button>
+<div id="msgPi" style="margin-top:12px;text-align:center"></div>
+</div>
+<div><div class="card"><b>🌍 Pi → Argent</b><p class="small" style="line-height:1.8">Niger : Airtel, Moov, Zamani, NITA, AMANA<br>Sénégal / CIV : Wave, Orange Money<br>Europe / USA : Visa, Mastercard, Banque SEPA / SWIFT</p></div></div>
+</div>
+</div>
+
+<!-- ===== MODE 2 : ENVOYER ARGENT SANS Pi ===== -->
+<div id="modeEnvoi" class="hide">
+<div class="grid">
+<div class="card">
+<h2 style="margin:0">💸 ENVOYER L'ARGENT - Sans Pi</h2>
+<p class="small">Compte à compte, partout dans le monde. Tu envoies à quelqu'un ou à toi-même.</p>
+
+<div class="sec">👤 1. EXPÉDITEUR (TOI)</div>
+<div class="form2">
+<div><label>Ton nom complet</label><input id="nomExp" placeholder="Ex: Aicha Moussa"></div>
+<div><label>Ton numéro / compte</label><input id="telExp" placeholder="Ex: 90 12 34 56"></div>
+<div><label>Ton pays</label><select id="paysExp" onchange="calcEnvoi()"></select></div>
+<div><label>Ta ville</label><input id="villeExp" placeholder="Ex: Niamey"></div>
+</div>
+
+<label class="check"><input type="checkbox" id="aMoiMeme" onchange="copierMoiMeme()"> ✅ <b>J'envoie à MOI-MÊME</b> <span class="small">- Même personne, autre pays / autre numéro</span></label>
+
+<div class="sec">🎯 2. BÉNÉFICIAIRE (QUI REÇOIT)</div>
+<div class="form2">
+<div><label>Nom du bénéficiaire</label><input id="nomBen" placeholder="Ex: Moussa Aicha"></div>
+<div><label>Numéro du bénéficiaire</label><input id="telBen" placeholder="Ex: 77 12 34 56 ou IBAN"></div>
+<div><label>Pays du bénéficiaire</label><select id="paysBen" onchange="changePays('Envoi')"></select></div>
+<div><label>Ville du bénéficiaire</label><input id="villeBen" list="listeVillesBen" value="Dakar"><datalist id="listeVillesBen"></datalist></div>
+</div>
+
+<div class="sec">💳 3. COMMENT LE BÉNÉFICIAIRE REÇOIT ?</div>
+<div id="opsEnvoi"></div>
+
+<div class="sec">💰 4. MONTANT</div>
+<label>Montant à envoyer (FCFA)</label>
+<input id="montantEnvoi" type="number" placeholder="Ex: 50000" oninput="calcEnvoi()">
+<label>Motif (optionnel)</label>
+<input id="motifEnvoi" placeholder="Ex: Aide familiale, frais, commerce...">
+
+<div class="fee" id="resEnvoi">Entre le montant pour voir les frais + total à payer.</div>
+<button class="orange" onclick="lancerEnvoi()">💸 ENVOYER L'ARGENT — CRÉER MON ENVOI</button>
+<div id="msgEnvoi" style="margin-top:12px;text-align:center"></div>
+</div>
+
+<div>
+<div class="card"><b>🌍 Envoi Compte à Compte</b><p class="small" style="line-height:1.8">
+<b>Tu paies :</b> Airtel, Moov, Zamani, NITA, AMANA, Banque, Visa<br>
+<b>Il reçoit :</b> Wave, Orange Money, MTN, Banque, Visa, Mastercard<br><br>
+<b>À moi-même :</b> Tu es à Niamey, tu t'envoies à Dakar, Paris, etc. Tu retires là-bas avec ta pièce.
+</p></div>
+<div class="card" style="background:#ffaa00;color:#000"><b>💡 Exemple à moi-même</b><br><span style="font-size:13px">Expéditeur : Aicha - Niamey - 90 12 34 56<br>Bénéficiaire : Aicha - Dakar - 77 12 34 56<br>Montant : 50 000 FCFA → Reçu : 48 500 FCFA par Wave</span></div>
+</div>
+</div>
+</div>
+
+<div id="p-file" class="hide">
+<div class="card"><h3 style="margin:0">⚙️ MOTEUR - File d'attente</h3>
+<div><span class="pill on" onclick="filtFile('all',this)">Tous</span><span class="pill" onclick="filtFile('ATTENTE',this)">En attente</span><span class="pill" onclick="filtFile('PAYE',this)">Payé</span></div>
+<div id="fileList"></div><div id="emptyFile" style="color:#888;text-align:center;padding:20px">Aucune demande.</div>
+</div>
+</div>
+
+<div id="p-hist" class="hide"><div class="card"><h3 style="margin:0">📜 Historique</h3><div id="histList"></div></div></div>
+</div>
+
+<div class="nav">
+<button onclick="go('vendre')" id="n-vendre" class="on">🏠<br>Accueil</button>
+<button onclick="go('file')" id="n-file">⚙️<br>Moteur</button>
+<button onclick="go('hist')" id="n-hist">📜<br>Historique</button>
+</div>
+
+<script>
+const PAYS_LIST=["Niger","Senegal","Mali","Burkina Faso","Cote d'Ivoire","Benin","Togo","Ghana","Nigeria","Cameroun","Guinee","Tchad","France","Belgique","Canada","USA","Maroc","Algerie","Tunisie"];
+const VILLES={"Niger":["Niamey","Dosso","Maradi","Zinder","Tahoua","Agadez","Tillabéri","Diffa","Gaya","Birni N'Konni"],"Senegal":["Dakar","Thiès","Saint-Louis","Kaolack","Ziguinchor","Touba","Mbour"],"Mali":["Bamako","Sikasso","Kayes","Mopti","Ségou"],"Burkina Faso":["Ouagadougou","Bobo-Dioulasso","Koudougou"],"Cote d'Ivoire":["Abidjan","Bouaké","Yamoussoukro","Daloa"],"Benin":["Cotonou","Porto-Novo","Parakou"],"Togo":["Lomé","Sokodé","Kara"],"Ghana":["Accra","Kumasi","Takoradi"],"Nigeria":["Lagos","Abuja","Kano"],"Cameroun":["Douala","Yaoundé","Garoua"],"Guinee":["Conakry","Kankan","Labé"],"Tchad":["N'Djamena","Moundou","Sarh"],"France":["Paris","Lyon","Marseille","Toulouse","Lille"],"Belgique":["Bruxelles","Anvers","Liège"],"Canada":["Montréal","Toronto","Ottawa"],"USA":["New York","Washington","Houston"],"Maroc":["Casablanca","Rabat","Marrakech"],"Algerie":["Alger","Oran","Constantine"],"Tunisie":["Tunis","Sfax","Sousse"]};
+const METHODES={"Niger":["Airtel Money","Moov Money","Zamani","NITA","AMANA","Virement Bancaire","Visa","Mastercard"],"Senegal":["Wave","Orange Money","Free Money","Virement Bancaire","Visa","Mastercard"],"Mali":["Orange Money","Moov Money","Wave","Virement Bancaire"],"Burkina Faso":["Orange Money","Moov Money","Wave","Virement Bancaire"],"Cote d'Ivoire":["Wave","Orange Money","MTN MoMo","Virement Bancaire","Visa"],"Benin":["MTN MoMo","Moov Money","Wave","Virement Bancaire"],"Togo":["TMoney","Moov Money","Wave","Virement Bancaire"],"Ghana":["MTN MoMo","AirtelTigo Money","Virement Bancaire","Visa"],"Nigeria":["OPay","Bank Transfer","Visa","Mastercard"],"Cameroun":["Orange Money","MTN MoMo","Virement Bancaire"],"Guinee":["Orange Money","MTN MoMo","Wave"],"Tchad":["Airtel Money","Moov Money"],"France":["Virement Bancaire SEPA","Visa","Mastercard","Paylib"],"Belgique":["Virement Bancaire SEPA","Visa","Mastercard"],"Canada":["Virement Bancaire","Visa","Mastercard"],"USA":["Virement Bancaire SWIFT","Visa","Mastercard","Cash App"],"Maroc":["Virement Bancaire","Visa","Mastercard"],"Algerie":["Virement Bancaire","Visa"],"Tunisie":["Virement Bancaire","Visa","Mastercard"]};
+let opPi='Airtel Money',opEnvoi='Wave',curFilt='all';
+let demandes=JSON.parse(localStorage.getItem('salima_v23')||'[]');
+function fillPays(){let h='';PAYS_LIST.forEach(p=>{let flag=p==='Niger'?'🇳🇪':p==='Senegal'?'🇸🇳':p==='France'?'🇫🇷':p==='USA'?'🇺🇸':'🌍';h+=`<option value="${p}">${flag} ${p}</option>`});document.getElementById('paysPi').innerHTML=h;document.getElementById('paysExp').innerHTML=h;document.getElementById('paysBen').innerHTML=h;document.getElementById('paysBen').value='Senegal'}
+function switchMode(m){document.getElementById('modePi').classList.toggle('hide',m!=='pi');document.getElementById('modeEnvoi').classList.toggle('hide',m!=='envoi');document.getElementById('tabPi').classList.toggle('on',m==='pi');document.getElementById('tabEnvoi').classList.toggle('on',m==='envoi');document.getElementById('p-file').classList.add('hide');document.getElementById('p-hist').classList.add('hide')}
+function changePays(type){
+if(type==='Pi'){let pays=document.getElementById('paysPi').value;let dl=document.getElementById('listeVillesPi');dl.innerHTML='';(VILLES[pays]||[]).forEach(v=>{let o=document.createElement('option');o.value=v;dl.appendChild(o)});document.getElementById('villePi').value=(VILLES[pays]||[''])[0];let d=document.getElementById('opsPi');d.innerHTML='';(METHODES[pays]||[]).forEach((m,i)=>{let s=document.createElement('span');s.className='pill'+(i===0?' on':'');s.innerText=m;s.onclick=()=>{opPi=m;document.querySelectorAll('#opsPi .pill').forEach(p=>p.classList.remove('on'));s.classList.add('on');calcPi()};d.appendChild(s)});opPi=(METHODES[pays]||[])[0];calcPi()}
+else{let pays=document.getElementById('paysBen').value;let dl=document.getElementById('listeVillesBen');dl.innerHTML='';(VILLES[pays]||[]).forEach(v=>{let o=document.createElement('option');o.value=v;dl.appendChild(o)});document.getElementById('villeBen').value=(VILLES[pays]||[''])[0];let d=document.getElementById('opsEnvoi');d.innerHTML='';(METHODES[pays]||[]).forEach((m,i)=>{let s=document.createElement('span');s.className='pill'+(i===0?' on':'');s.innerText=m;s.onclick=()=>{opEnvoi=m;document.querySelectorAll('#opsEnvoi .pill').forEach(p=>p.classList.remove('on'));s.classList.add('on');calcEnvoi()};d.appendChild(s)});opEnvoi=(METHODES[pays]||[])[0];calcEnvoi()}
+}
+function go(p){if(p==='vendre'){document.getElementById('p-file').classList.add('hide');document.getElementById('p-hist').classList.add('hide');document.getElementById('modePi').classList.remove('hide');if(document.getElementById('tabEnvoi').classList.contains('on')){document.getElementById('modePi').classList.add('hide');document.getElementById('modeEnvoi').classList.remove('hide')}else{document.getElementById('modeEnvoi').classList.add('hide')}}else if(p==='file'){document.getElementById('modePi').classList.add('hide');document.getElementById('modeEnvoi').classList.add('hide');document.getElementById('p-file').classList.remove('hide');document.getElementById('p-hist').classList.add('hide')}else{document.getElementById('modePi').classList.add('hide');document.getElementById('modeEnvoi').classList.add('hide');document.getElementById('p-file').classList.add('hide');document.getElementById('p-hist').classList.remove('hide')}['vendre','file','hist'].forEach(x=>document.getElementById('n-'+x).classList.toggle('on',x===p));renderFile();renderHist();window.scrollTo(0,0)}
+function calcPi(){let pi=parseFloat(document.getElementById('nbPi').value||0);let pays=document.getElementById('paysPi').value;let taux=pays==='Niger'?1100:1000;let frais=pays==='Niger'?500:1500;if(!pi){document.getElementById('resPi').innerHTML='Entre ton Pi pour voir ta conversion.';return{net:0}}let net=pi*taux-frais;document.getElementById('resPi').innerHTML=`CONVERSION : ${pi} Pi x ${taux} = ${(pi*taux).toLocaleString()} FCFA - Frais ${frais}<br><b style="color:#fff">Tu reçois : ${net.toLocaleString()} FCFA par ${opPi} - ${pays}</b>`;return{net,taux,frais}}
+function copierMoiMeme(){if(document.getElementById('aMoiMeme').checked){document.getElementById('nomBen').value=document.getElementById('nomExp').value;document.getElementById('nomBen').placeholder='Même nom que expéditeur';}calcEnvoi()}
+function calcEnvoi(){let m=parseFloat(document.getElementById('montantEnvoi').value||0);let paysExp=document.getElementById('paysExp').value;let paysBen=document.getElementById('paysBen').value;let memePays=paysExp===paysBen;let frais=memePays?500:1500;if(!m){document.getElementById('resEnvoi').innerHTML='Entre le montant pour voir les frais + total à payer.';return{net:0,frais,total:0}}let net=m-frais;let total=m;document.getElementById('resEnvoi').innerHTML=`ENVOI : ${m.toLocaleString()} FCFA<br>Frais Salima : -${frais.toLocaleString()} FCFA ${memePays?'(National)':'(International)'}<br><b style="color:#fff">Bénéficiaire reçoit : ${net.toLocaleString()} FCFA par ${opEnvoi} - ${paysBen}</b><br><span style="font-size:12px">Toi tu paies : ${total.toLocaleString()} FCFA à Salima</span>`;return{net,frais,total}}
+function lancerPi(){let pi=document.getElementById('nbPi').value,nom=document.getElementById('nomPi').value,tel=document.getElementById('telPi').value,ville=document.getElementById('villePi').value,pays=document.getElementById('paysPi').value,preuve=document.getElementById('preuvePi').value;if(!pi||!nom||!tel){document.getElementById('msgPi').innerHTML='<b style="color:red">❌ Remplis Pi + Nom + Numéro</b>';return}let c=calcPi();let code='SAL'+Math.floor(1000+Math.random()*9000);let d={code,type:'CONVERSION Pi',pi:parseFloat(pi),op:opPi,pays,nom,tel,ville,preuve:preuve||'',net:c.net,frais:c.frais,status:'ATTENTE',date:new Date().toLocaleString('fr-FR')};demandes.unshift(d);localStorage.setItem('salima_v23',JSON.stringify(demandes));document.getElementById('msgPi').innerHTML=`<b style="color:#7ab800">✅ CONVERSION LANCÉE ! ${code}</b><br>Tu reçois <b>${c.net.toLocaleString()} FCFA</b><br><button onclick="partager('${code}')" style="background:#25D366;color:#fff;border:none;padding:11px 18px;border-radius:10px;font-weight:800;margin-top:8px">💬 Envoyer sur WhatsApp</button>`;renderFile();renderHist()}
+function lancerEnvoi(){
+let nomExp=document.getElementById('nomExp').value,telExp=document.getElementById('telExp').value,paysExp=document.getElementById('paysExp').value,villeExp=document.getElementById('villeExp').value;
+let nomBen=document.getElementById('nomBen').value,telBen=document.getElementById('telBen').value,paysBen=document.getElementById('paysBen').value,villeBen=document.getElementById('villeBen').value;
+let montant=document.getElementById('montantEnvoi').value,motif=document.getElementById('motifEnvoi').value;
+let moi=document.getElementById('aMoiMeme').checked;
+if(!nomExp||!telExp||!nomBen||!telBen||!montant){document.getElementById('msgEnvoi').innerHTML='<b style="color:red">❌ Remplis Expéditeur + Bénéficiaire + Montant</b>';return}
+let c=calcEnvoi();let code='SAL'+Math.floor(1000+Math.random()*9000);
+let d={code,type:moi?'ENVOI À MOI-MÊME':'ENVOI ARGENT',montant:parseFloat(montant),op:opEnvoi,pays:paysBen,nom:nomBen,tel:telBen,ville:villeBen,nomExp,telExp,paysExp,villeExp,motif,moi,net:c.net,frais:c.frais,status:'ATTENTE',date:new Date().toLocaleString('fr-FR')};
+demandes.unshift(d);localStorage.setItem('salima_v23',JSON.stringify(demandes));
+document.getElementById('msgEnvoi').innerHTML=`<b style="color:#ffaa00">✅ ENVOI CRÉÉ ! ${code}</b><br>${moi?'Tu t\'envoies à toi-même':'Tu envoies à '+nomBen} : <b>${c.net.toLocaleString()} FCFA</b> par ${opEnvoi} - ${paysBen} / ${villeBen}<br><br><button onclick="partager('${code}')" style="background:#25D366;color:#fff;border:none;padding:11px 18px;border-radius:10px;font-weight:800">💬 Envoyer sur WhatsApp à Salima</button>`;
+renderFile();renderHist();
+}
+function partager(code){let d=demandes.find(x=>x.code===code);let txt='';if(d.type.includes('ENVOI')){txt=`💸 SALIMA - ENVOI ARGENT%0A%0ACode: ${code}%0A${d.moi?'🔁 À MOI-MÊME':''}%0AExpéditeur: ${encodeURIComponent(d.nomExp)} (${encodeURIComponent(d.paysExp)} / ${encodeURIComponent(d.villeExp)}) - ${d.telExp}%0ABénéficiaire: ${encodeURIComponent(d.nom)} (${encodeURIComponent(d.pays)}
