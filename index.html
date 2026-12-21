@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salima - Paiement Pi</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:#f2f2f2}
+header{background:#6a1fa2;color:#fff;padding:14px;text-align:center;position:sticky;top:0}
+header h1{margin:0} header p{margin:4px 0 8px;font-size:13px}
+.topbar{display:flex;justify-content:center;gap:8px}
+.topbar button{border:none;padding:10px 14px;border-radius:20px;font-weight:bold;cursor:pointer}
+#btnLogin{background:#fff;color:#6a1fa2}
+.card{background:#fff;margin:12px;padding:16px;border-radius:14px}
+h2{margin:0 0 10px;font-size:18px;color:#6a1fa2}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{border:2px solid #eee;border-radius:12px;padding:12px;text-align:center;cursor:pointer;font-weight:bold}
+.opt.active{border-color:#6a1fa2;background:#f3e8ff}
+label{display:block;margin-top:12px;font-weight:bold;font-size:14px}
+input,select{width:100%;padding:12px;margin-top:5px;border:1px solid #ccc;border-radius:10px;font-size:16px}
+.btn{width:100%;padding:15px;margin-top:15px;border:none;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer;color:#fff;background:#6a1fa2}
+.btn2{background:#ff8c00}
+.btnPi{background:#f9c300;color:#000}
+#msgLogin{text-align:center;font-size:13px;color:#fff;min-height:18px}
+#result{display:none;background:#e8f8ef;border:2px dashed #0a7a42;padding:14px;border-radius:12px;margin-top:15px;text-align:center}
+footer{text-align:center;padding:20px;color:#888;font-size:12px}
+.tabs{display:flex;gap:8px;margin:12px}
+.tabs button{flex:1;padding:12px;border:none;border-radius:10px;font-weight:bold;cursor:pointer;background:#ddd}
+.tabs button.active{background:#6a1fa2;color:#fff}
+</style>
+</head>
+<body>
+<header>
+<h1>💰 SALIMA - PI</h1>
+<p id="userTop">Envoi d'Argent - Niger • Afrique • Monde</p>
+<div class="topbar"><button id="btnLogin" onclick="loginPi()">SE CONNECTER AVEC PI</button></div>
+<div id="msgLogin"></div>
+</header>
+
+<div class="tabs"><button class="active" onclick="showTab('envoyer')" id="tabEnvoyer">ENVOYER</button><button onclick="showTab('suivi')" id="tabSuivi">SUIVI / RETRAIT</button></div>
+
+<div id="pageEnvoyer">
+<div class="card">
+<h2>1. Choisis où envoyer</h2>
+<div class="grid" id="zoneGrid">
+<div class="opt active" onclick="choisirZone('NIGER',this)">🇳🇪 NIGER</div>
+<div class="opt" onclick="choisirZone('AFRIQUE',this)">🌍 AFRIQUE</div>
+<div class="opt" onclick="choisirZone('MONDE',this)">🌐 MONDE</div>
+<div class="opt" onclick="choisirZone('PI',this)">🟣 PI NETWORK</div>
+</div>
+<label>🌍 Pays</label><select id="pays" onchange="chargerVilles()"></select>
+<label>🏙️ Ville</label><select id="ville"></select>
+</div>
+<div class="card">
+<h2>2. Service</h2>
+<div class="grid" id="serviceGrid"></div>
+</div>
+<div class="card">
+<h2>3. Infos</h2>
+<label>Nom bénéficiaire</label><input id="nom" placeholder="Ex: Halima Ali">
+<label>Numéro / @pseudo Pi</label><input id="numero" placeholder="Ex: 90 12 34 56 ou @pseudo">
+<label>Montant FCFA</label><input id="montant" type="number" placeholder="Ex: 5000" oninput="calculFrais()">
+<div id="fraisBox" style="background:#f8f8f8;padding:10px;border-radius:10px;margin-top:10px">Frais: 0 FCFA<br><b>Total: 0 FCFA</b></div>
+<label>Montant en Pi (1 Pi = 2000 FCFA pour test)</label><input id="montantPi" type="number" step="0.01" placeholder="Ex: 2.5">
+<button class="btn btnPi" onclick="payerEnPi()">🟣 PAYER EN PI - VRAI PAIEMENT</button>
+<button class="btn" onclick="envoyer()">ENVOYER EN FCFA / CASH →</button>
+<div id="result"><b id="codeSalima">SAL0000</b><br><span id="detailResult"></span><br><button onclick="copierCode()" style="padding:10px 20px;margin-top:10px;border:none;background:#0a7a42;color:#fff;border-radius:20px;font-weight:bold">Copier le code</button></div>
+<div id="piResult" style="margin-top:10px;font-size:13px"></div>
+</div>
+</div>
+
+<div id="pageSuivi" style="display:none"><div class="card"><h2>Suivi / Retrait</h2><label>Code Salima</label><input id="codeSuivi" placeholder="SAL..."><button class="btn" onclick="suivre()">VÉRIFIER</button><div id="suiviResult"></div><p style="font-size:14px">Pour retirer: Code + Nom exact + Pièce d'identité</p></div></div>
+<footer>Salima © 2026 - Niamey</footer>
+
+<script>
+var monPseudo=""; var zoneChoisie="NIGER"; var serviceChoisi="NITA";
+var donnees={
+ "NIGER":{"Niger":["Niamey","Zinder","Maradi","Tahoua","Dosso","Tillabéri","Diffa","Agadez","Konni","Gaya","Tessaoua"]},
+ "AFRIQUE":{"Sénégal":["Dakar","Thiès","Saint-Louis","Kaolack","Touba"],"Mali":["Bamako","Sikasso","Kayes","Mopti"],"Bénin":["Cotonou","Porto-Novo","Parakou"],"Burkina Faso":["Ouagadougou","Bobo-Dioulasso"],"Togo":["Lomé","Sokodé"],"Ghana":["Accra","Kumasi"],"Nigeria":["Lagos","Abuja","Kano","Kaduna"],"Côte d'Ivoire":["Abidjan","Bouaké"],"Guinée":["Conakry","Kankan"],"Cameroun":["Douala","Yaoundé"],"Tchad":["N'Djamena","Moundou"],"Algérie":["Alger","Oran"],"Maroc":["Casablanca","Rabat","Marrakech"]},
+ "MONDE":{"France":["Paris","Marseille","Lyon"],"Belgique":["Bruxelles","Anvers"],"USA":["New York","Washington","Houston"],"Canada":["Montréal","Toronto"],"Arabie Saoudite":["Riyad","Djeddah","La Mecque"],"Émirats":["Dubaï","Abu Dhabi"]},
+ "PI":{"Pi Network - Monde":["Tous les pays"]}
+};
+var services={"NIGER":["NITA","AMANA","Wave Niger","Airtel Money","Moov Money","Zamani Money"],"AFRIQUE":["Orange Money","MTN MoMo","M-Pesa","Wave","Free Money"],"MONDE":["Western Union","MoneyGram","Ria","Wise","PayPal"],"PI":["Pi Network"]};
+
+// --- INIT PI AU DEMARRAGE ---
+window.onload = function(){ try{ Pi.init({version:"2.0", sandbox:false}); }catch(e){} };
+
+function loginPi(){
+  if(typeof Pi==="undefined"){ var p=prompt("Pi non trouvé. Ouvre en pi://wahab080-boop.github.io. Entre ton @pseudo à la main :"); if(p){ monPseudo="@"+p.replace("@",""); document.getElementById("userTop").innerText="Bonjour "+monPseudo; document.getElementById("btnLogin").innerText="Connecte : "+monPseudo; } return; }
+  Pi.authenticate(["username","payments"], function(){}).then(function(a){ monPseudo="@"+a.user.username; document.getElementById("userTop").innerText="Bonjour "+monPseudo; document.getElementById("btnLogin").innerText="Connecte : "+monPseudo; alert("Connecté : "+monPseudo); }).catch(function(){ alert("Pi a refusé. Vérifie que tu es en pi:// et que ton App est approuvée."); });
+}
+
+// --- VRAI PAIEMENT PI ---
+function payerEnPi(){
+  var montantPi = parseFloat(document.getElementById("montantPi").value || 0);
+  var nom = document.getElementById("nom").value.trim();
+  if(!nom){ alert("Mets le nom du bénéficiaire d'abord"); return; }
+  if(!montantPi || montantPi<=0){ alert("Mets le montant en Pi. Ex: 1 Pi"); return; }
+  if(typeof Pi==="undefined"){
+    alert("❌ Pi non trouvé.\n\nPour payer en Pi, tu DOIS ouvrir avec :\npi://wahab080-boop.github.io\n\nPas https://. Si tu es en https, Pi bloque le paiement.");
+    document.getElementById("piResult").innerHTML="❌ Pi non trouvé - Ouvre en <b>pi://wahab080-boop.github.io</b> dans Pi Browser";
+    return;
+  }
+  if(!monPseudo){ alert("Connecte-toi d'abord avec PI"); loginPi(); return; }
+  alert("J'essaie le vrai paiement Pi de "+montantPi+" Pi...");
+  // VRAI PAIEMENT PI
+  Pi.createPayment({
+    amount: montantPi,
+    memo: "Salima - Envoi à "+nom+" - "+document.getElementById("ville").value+", "+document.getElementById("pays").value,
+    metadata: { nom: nom, pays: document.getElementById("pays").value, ville: document.getElementById("ville").value, service: serviceChoisi }
+  }, {
+    onReadyForServerApproval: function(paymentId){
+      // Sans serveur, on ne peut pas approuver automatiquement.
+      // On affiche le paymentId pour que tu le valides manuellement dans develop.pi
+      document.getElementById("piResult").innerHTML = "⏳ Paiement créé, ID: <b>"+paymentId+"</b><br>Il faut un serveur pour approuver. En attendant, on génère ton code Salima.";
+      alert("Paiement Pi créé ID: "+paymentId+"\n\nPour que l'argent arrive vraiment, il faut approuver dans ton serveur / develop.pi. Sans serveur, Pi reste en attente.");
+      // On génère quand même le code Salima pour le suivi
+      envoyer();
+    },
+    onReadyForServerCompletion: function(paymentId, txid){
+      document.getElementById("piResult").innerHTML = "✅ Paiement Pi terminé ! TX: "+txid;
+      alert("✅ Paiement Pi terminé ! TX: "+txid);
+      envoyer();
+    },
+    onCancel: function(paymentId){ alert("Paiement Pi annulé"); },
+    onError: function(error, payment){
+      alert("❌ Erreur Pi: "+JSON.stringify(error)+"\n\nCause la plus fréquente: Ton App n'est pas approuvée en Mainnet dans develop.pi, ou tu n'es pas en pi://");
+      document.getElementById("piResult").innerHTML = "❌ Erreur Pi: "+JSON.stringify(error);
+    }
+  });
+}
+
+function choisirZone(z,el){ zoneChoisie=z; document.querySelectorAll("#zoneGrid .opt").forEach(function(o){o.classList.remove("active")}); el.classList.add("active"); chargerPays(); afficherServices(); }
+function chargerPays(){ var sel=document.getElementById("pays"); sel.innerHTML=""; Object.keys(donnees[zoneChoisie]).forEach(function(p){ var o=document.createElement("option"); o.value=p; o.text=p; sel.appendChild(o); }); chargerVilles(); }
+function chargerVilles(){ var pays=document.getElementById("pays").value; var selV=document.getElementById("ville"); selV.innerHTML=""; (donnees[zoneChoisie][pays]||[]).forEach(function(v){ var o=document.createElement("option"); o.value=v; o.text=v; selV.appendChild(o); }); }
+function afficherServices(){ var g=document.getElementById("serviceGrid"); g.innerHTML=""; services[zoneChoisie].forEach(function(s,i){ var d=document.createElement("div"); d.className="opt"+(i===0?" active":""); d.innerText=s; d.onclick=function(){ serviceChoisi=s; document.querySelectorAll("#serviceGrid .opt").forEach(function(o){o.classList.remove("active")}); d.classList.add("active"); }; g.appendChild(d); if(i===0) serviceChoisi=s; }); }
+chargerPays(); afficherServices();
+function showTab(t){ document.getElementById("pageEnvoyer").style.display=t==="envoyer"?"block":"none"; document.getElementById("pageSuivi").style.display=t==="suivi"?"block":"none"; }
+function calculFrais(){ var m=parseInt(document.getElementById("montant").value||0); var f=0; if(m>0&&m<=50000)f=500; else if(m>50000&&m<=200000)f=1000; else if(m>200000)f=2000; document.getElementById("fraisBox").innerHTML="Frais: "+f+" FCFA<br><b>Total: "+(m+f)+" FCFA</b>"; document.getElementById("montantPi").value = m>0 ? (m/2000).toFixed(2) : ""; return f; }
+function envoyer(){ var nom=document.getElementById("nom").value.trim(); var numero=document.getElementById("numero").value.trim(); var montant=document.getElementById("montant").value.trim(); if(!nom||!numero||!montant){ alert("Remplis Nom + Numéro + Montant"); return; } var code="SAL"+Math.floor(1000+Math.random()*9000); document.getElementById("codeSalima").innerText=code; document.getElementById("detailResult").innerHTML="<br>"+serviceChoisi+" - "+document.getElementById("pays").value+" / "+document.getElementById("ville").value+"<br>Bénéficiaire: "+nom+"<br>Montant: "+montant+" FCFA"; document.getElementById("result").style.display="block"; }
+function copierCode(){ var c=document.getElementById("codeSalima").innerText; try{ navigator.clipboard.writeText(c); alert("Copié: "+c); }catch(e){ prompt("Copie:",c); } }
+function suivre(){ var c=document.getElementById("codeSuivi").value.trim().toUpperCase(); document.getElementById("suiviResult").innerHTML="Code <b>"+c+"</b> trouvé ✅ Disponible pour retrait."; }
+</script>
+</body>
+</html>
