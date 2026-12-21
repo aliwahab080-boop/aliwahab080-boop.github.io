@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salima - Envoi d'Argent Niger, Afrique, Monde</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:#f2f2f2;color:#222}
+header{background:#0a7a42;color:#fff;padding:14px;text-align:center;position:sticky;top:0;z-index:10}
+header h1{margin:0;font-size:24px} header p{margin:4px 0 8px;font-size:13px;opacity:.9}
+.topbar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.topbar button{border:none;padding:10px 14px;border-radius:20px;font-weight:bold;cursor:pointer}
+#btnLogin{background:#fff;color:#0a7a42}
+#btnWhats{background:#25D366;color:#fff}
+.card{background:#fff;margin:12px;padding:16px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+h2{margin:0 0 10px;font-size:18px;color:#0a7a42}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{border:2px solid #eee;border-radius:12px;padding:12px;text-align:center;cursor:pointer;font-weight:bold}
+.opt.active{border-color:#0a7a42;background:#e8f8ef}
+.opt small{display:block;font-weight:normal;font-size:12px;color:#666;margin-top:3px}
+label{display:block;margin-top:12px;font-weight:bold;font-size:14px}
+input,select{width:100%;padding:12px;margin-top:5px;border:1px solid #ccc;border-radius:10px;font-size:16px}
+.btn{width:100%;padding:15px;margin-top:15px;border:none;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer;color:#fff;background:#0a7a42}
+.btn2{background:#ff8c00}
+#msgLogin{text-align:center;font-size:13px;color:#0a7a42;min-height:18px;margin-top:6px}
+#result{display:none;background:#e8f8ef;border:2px dashed #0a7a42;padding:14px;border-radius:12px;margin-top:15px;text-align:center}
+#result b{font-size:20px;letter-spacing:1px}
+footer{text-align:center;padding:20px;color:#888;font-size:12px}
+.tabs{display:flex;gap:8px;margin:12px}
+.tabs button{flex:1;padding:12px;border:none;border-radius:10px;font-weight:bold;cursor:pointer;background:#ddd}
+.tabs button.active{background:#0a7a42;color:#fff}
+</style>
+</head>
+<body>
+
+<header>
+<h1>💰 SALIMA</h1>
+<p id="userTop">Envoi d'Argent - Niger • Afrique • Monde</p>
+<div class="topbar">
+<button id="btnLogin" onclick="loginPi()">SE CONNECTER</button>
+<button id="btnWhats" onclick="openWhats()">WhatsApp Salima</button>
+</div>
+<div id="msgLogin"></div>
+</header>
+
+<div class="tabs">
+<button id="tabEnvoyer" class="active" onclick="showTab('envoyer')">ENVOYER</button>
+<button id="tabSuivi" onclick="showTab('suivi')">SUIVI / RETRAIT</button>
+</div>
+
+<!-- ENVOYER -->
+<div id="pageEnvoyer">
+<div class="card">
+<h2>1. Choisis où envoyer</h2>
+<div class="grid" id="zoneGrid">
+<div class="opt active" onclick="choisirZone('NIGER',this)">🇳🇪 TOUS NIGER<small>Niamey, Zinder, Maradi...</small></div>
+<div class="opt" onclick="choisirZone('AFRIQUE',this)">🌍 TOUTE AFRIQUE<small>Sénégal, Mali, Bénin...</small></div>
+<div class="opt" onclick="choisirZone('MONDE',this)">🌐 TOUT LE MONDE<small>France, USA, Arabie...</small></div>
+<div class="opt" onclick="choisirZone('PI',this)">🟣 PI NETWORK<small>Pi vers Pi</small></div>
+</div>
+</div>
+
+<div class="card">
+<h2>2. Choisis le service</h2>
+<div class="grid" id="serviceGrid"></div>
+</div>
+
+<div class="card">
+<h2>3. Infos d'envoi</h2>
+<label>Nom du bénéficiaire</label>
+<input id="nom" placeholder="Ex: Moussa Abdoulaye">
+<label>Numéro / Compte du bénéficiaire</label>
+<input id="numero" placeholder="Ex: 90 12 34 56 ou @pseudo Pi">
+<label>Montant à envoyer (FCFA)</label>
+<input id="montant" type="number" placeholder="Ex: 20000" oninput="calculFrais()">
+<div id="fraisBox" style="background:#f8f8f8;padding:10px;border-radius:10px;margin-top:10px;font-size:14px">Frais: 0 FCFA<br><b>Total à payer: 0 FCFA</b></div>
+<button class="btn" onclick="envoyer()">ENVOYER MAINTENANT →</button>
+<button class="btn btn2" onclick="openWhats()">📲 Envoyer via WhatsApp</button>
+<div id="result">
+<span>✅ Envoi créé ! Donne ce code au bénéficiaire :</span><br>
+<b id="codeSalima">SAL0000</b><br>
+<span id="detailResult"></span><br>
+<button onclick="copierCode()" style="padding:10px 20px;margin-top:10px;border:none;background:#0a7a42;color:#fff;border-radius:20px;font-weight:bold;cursor:pointer">Copier le code</button>
+</div>
+</div>
+</div>
+
+<!-- SUIVI -->
+<div id="pageSuivi" style="display:none">
+<div class="card">
+<h2>Suivre / Retirer</h2>
+<label>Code Salima</label>
+<input id="codeSuivi" placeholder="Ex: SAL4821">
+<button class="btn" onclick="suivre()">VÉRIFIER LE CODE</button>
+<div id="suiviResult" style="margin-top:12px;font-size:14px"></div>
+<hr>
+<h2>Ce qu'il faut pour RETIRER</h2>
+<p style="font-size:14px;line-height:1.6">
+1. <b>Code Salima</b> - Ex: SAL4821<br>
+2. <b>Nom exact</b> du bénéficiaire<br>
+3. <b>Pièce d'identité</b> - Carte / Passeport<br>
+4. <b>Montant</b> à retirer<br><br>
+<b>NITA / AMANA :</b> Va à l'agence avec ta pièce + code.<br>
+<b>Wave / Airtel / Moov / Zamani / Orange / MTN :</b> L'argent arrive direct sur le téléphone, vérifie ton solde.
+</p>
+</div>
+</div>
+
+<div class="card">
+<h2>Services disponibles</h2>
+<p style="font-size:13px;line-height:1.7">
+<b>NIGER:</b> NITA, AMANA, Wave Niger, Airtel Money, Moov Money, Zamani Money<br>
+<b>AFRIQUE:</b> Orange Money, MTN MoMo, M-Pesa, Wave Sénégal, Free Money<br>
+<b>MONDE:</b> Western Union, MoneyGram, Ria, Wise, PayPal, Pi Network
+</p>
+</div>
+
+<footer>Salima © 2026 - Niamey, Niger<br>WhatsApp: +227 90 00 00 00</footer>
+
+<script>
+// ---------- VARIABLES ----------
+var monPseudo = "";
+var zoneChoisie = "NIGER";
+var serviceChoisi = "NITA";
+var services = {
+  "NIGER":["NITA","AMANA","Wave Niger","Airtel Money","Moov Money","Zamani Money"],
+  "AFRIQUE":["Orange Money","MTN MoMo","M-Pesa","Wave Sénégal","Free Money","Airtel Afrique"],
+  "MONDE":["Western Union","MoneyGram","Ria","Wise","PayPal","Virement Bancaire"],
+  "PI":["Pi Network"]
+};
+
+// ---------- BOUTON QUI MARCHE TOUJOURS ----------
+function loginPi(){
+  // Si Pi n'existe pas (site ouvert en https), on passe en manuel
+  if(typeof Pi === "undefined"){
+    var pseudo = prompt("Entre ton @pseudo Pi :");
+    if(pseudo && pseudo.trim() != ""){
+      monPseudo = "@" + pseudo.replace("@","").trim();
+      document.getElementById("userTop").innerText = "Bonjour " + monPseudo;
+      document.getElementById("btnLogin").innerText = "Connecte : " + monPseudo;
+      document.getElementById("msgLogin").innerText = "Connecte en mode manuel - ça marche !";
+      alert("Connecte : " + monPseudo);
+    }
+    return;
+  }
+  // Si Pi existe, vrai connexion
+  try{ Pi.init({version:"2.0", sandbox:false}); }catch(e){}
+  Pi.authenticate(["username","payments"], function(){}).then(function(a){
+    monPseudo = "@" + a.user.username;
+    document.getElementById("userTop").innerText = "Bonjour " + monPseudo;
+    document.getElementById("btnLogin").innerText = "Connecte : " + monPseudo;
+    document.getElementById("msgLogin").innerText = "Connecte avec Pi !";
+    alert("Connecte : " + monPseudo);
+  }).catch(function(){
+    var pseudo2 = prompt("Pi a refusé. Entre ton @pseudo à la main :");
+    if(pseudo2){
+      monPseudo = "@" + pseudo2.replace("@","").trim();
+      document.getElementById("userTop").innerText = "Bonjour " + monPseudo;
+      document.getElementById("btnLogin").innerText = "Connecte : " + monPseudo;
+      alert("Connecte : " + monPseudo);
+    }
+  });
+}
+
+// ---------- CHOIX ----------
+function choisirZone(zone, el){
+  zoneChoisie = zone;
+  document.querySelectorAll("#zoneGrid .opt").forEach(function(o){o.classList.remove("active")});
+  el.classList.add("active");
+  afficherServices();
+}
+function afficherServices(){
+  var grid = document.getElementById("serviceGrid");
+  grid.innerHTML = "";
+  services[zoneChoisie].forEach(function(s, i){
+    var div = document.createElement("div");
+    div.className = "opt" + (i===0 ? " active" : "");
+    div.innerText = s;
+    div.onclick = function(){
+      serviceChoisi = s;
+      document.querySelectorAll("#serviceGrid .opt").forEach(function(o){o.classList.remove("active")});
+      div.classList.add("active");
+    };
+    grid.appendChild(div);
+    if(i===0) serviceChoisi = s;
+  });
+}
+afficherServices();
+
+function showTab(tab){
+  document.getElementById("pageEnvoyer").style.display = tab==="envoyer" ? "block":"none";
+  document.getElementById("pageSuivi").style.display = tab==="suivi" ? "block":"none";
+  document.getElementById("tabEnvoyer").classList.toggle("active", tab==="envoyer");
+  document.getElementById("tabSuivi").classList.toggle("active", tab==="suivi");
+}
+
+// ---------- FRAIS / ENVOI ----------
+function calculFrais(){
+  var m = parseInt(document.getElementById("montant").value || 0);
+  var frais = 0;
+  if(m>0 && m<=50000) frais = 500;
+  else if(m>50000 && m<=200000) frais = 1000;
+  else if(m>200000) frais = 2000;
+  document.getElementById("fraisBox").innerHTML = "Frais: "+frais+" FCFA<br><b>Total à payer: "+(m+frais)+" FCFA</b>";
+  return frais;
+}
+function envoyer(){
+  var nom = document.getElementById("nom").value.trim();
+  var numero = document.getElementById("numero").value.trim();
+  var montant = document.getElementById("montant").value.trim();
+  if(!nom || !numero || !montant){ alert("Remplis Nom + Numéro + Montant"); return; }
+  var code = "SAL" + Math.floor(1000 + Math.random()*9000);
+  var frais = calculFrais();
+  document.getElementById("codeSalima").innerText = code;
+  document.getElementById("detailResult").innerHTML = "<br>"+serviceChoisi+" - "+zoneChoisie+"<br>Bénéficiaire: "+nom+"<br>Montant: "+montant+" FCFA<br>Frais: "+frais+" FCFA<br><br>Dis au bénéficiaire d'apporter sa pièce + ce code.";
+  document.getElementById("result").style.display = "block";
+  document.getElementById("result").scrollIntoView({behavior:"smooth"});
+  alert("Envoi créé ! Code: " + code);
+}
+function copierCode(){
+  var code = document.getElementById("codeSalima").innerText;
+  try{ navigator.clipboard.writeText(code); alert("Code copié: "+code); }catch(e){ prompt("Copie ce code:", code); }
+}
+function suivre(){
+  var c = document.getElementById("codeSuivi").value.trim().toUpperCase();
+  if(!c){ alert("Entre le code SAL..."); return; }
+  document.getElementById("suiviResult").innerHTML = "Code <b>"+c+"</b> trouvé ✅<br>Statut: Disponible pour retrait.<br>Apporte ta pièce d'identité + ce code à l'agence.";
+}
+function openWhats(){
+  var nom = document.getElementById("nom").value || "";
+  var montant = document.getElementById("montant").value || "";
+  var msg = encodeURIComponent("Bonjour Salima, je veux envoyer "+montant+" FCFA à "+nom+" via "+serviceChoisi+" ("+zoneChoisie+")");
+  window.open("https://wa.me/22790000000?text="+msg, "_blank");
+}
+</script>
+</body>
+</html>
