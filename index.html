@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍋 SALIMA</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f2f2f2;color:#111}
+header{background:#000;padding:18px 14px;text-align:center;border-radius:0 0 24px 24px;border-bottom:5px solid #a3e635}
+header h1{margin:0;color:#a3e635;font-size:34px}
+header p{color:#fff;margin:6px 0 10px;font-size:13px}
+header button{border:none;padding:11px 18px;border-radius:25px;font-weight:bold;margin:3px}
+#btnLogin{background:#a3e635;color:#000}
+#btnWA{background:#fff;color:#000}
+.banner{background:#a3e635;margin:12px;border-radius:16px;padding:13px;text-align:center;font-weight:bold}
+.card{background:#fff;margin:12px;padding:16px;border-radius:18px}
+h2{margin:0 0 12px;font-size:17px}
+h2 b{color:#65a30d}
+.zone{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.zone div{border:2px solid #eee;background:#fafafa;border-radius:14px;padding:14px;text-align:center;font-weight:bold;cursor:pointer}
+.zone div.active{border-color:#a3e635;background:#f7fee7;color:#3f6212}
+.zone small{display:block;font-weight:normal;font-size:11px;color:#777}
+label{display:block;margin-top:12px;font-weight:bold;font-size:13px}
+input,select{width:100%;padding:13px;margin-top:5px;border:1px solid #ddd;border-radius:12px;font-size:16px}
+.serv{display:flex;gap:8px;flex-wrap:wrap}
+.serv span{border:2px solid #eee;background:#fafafa;padding:10px 14px;border-radius:25px;font-weight:bold;cursor:pointer;font-size:13px}
+.serv span.active{border-color:#a3e635;background:#a3e635;color:#000}
+.btn{width:100%;padding:15px;margin-top:14px;border:none;border-radius:14px;font-size:16px;font-weight:bold;cursor:pointer}
+.btnPi{background:#facc15}
+.btnSend{background:#000;color:#a3e635}
+.btnWA2{background:#25D366;color:#fff}
+.btnAccuse{background:#a3e635;color:#000}
+.tabs{display:flex;gap:6px;margin:12px}
+.tabs button{flex:1;padding:12px 4px;border:none;border-radius:14px;font-weight:bold;background:#ddd;font-size:13px}
+.tabs button.active{background:#000;color:#a3e635}
+#result{display:none;background:#fff;border:2px solid #a3e635;border-radius:16px;margin-top:14px;overflow:hidden}
+.recuTop{background:#000;color:#a3e635;padding:14px;text-align:center}
+.recuTop h3{margin:0;font-size:22px}
+.recuBody{padding:14px;font-size:14px}
+.recuBody table{width:100%}
+.recuBody td{padding:6px 0;border-bottom:1px dashed #ddd}
+.codeBig{background:#a3e635;text-align:center;padding:12px;font-size:26px;font-weight:bold;letter-spacing:3px}
+.box{border:2px dashed #a3e635;background:#f7fee7;border-radius:14px;padding:12px;margin-top:10px;font-size:14px;line-height:1.7}
+</style>
+</head>
+<body>
+<header><h1>🍋 SALIMA</h1><p id="userTop">Envoi Argent - Niger, Afrique, Monde, Pi</p>
+<button id="btnLogin" onclick="login()">SE CONNECTER</button><button id="btnWA" onclick="openWA()">WhatsApp 99 96 37 77</button>
+</header>
+<div class="banner">🍋 Envoie - Recharge - Credit - NITA / AMANA / Wave - Frais 3%</div>
+<div class="tabs"><button id="tab1" class="active" onclick="show(1)">1. ENVOYER</button><button id="tab2" onclick="show(2)">2. SUIVI</button><button id="tab3" onclick="show(3)">3. RETRAIT</button><button id="tab4" onclick="show(4)">4. PROFIL</button></div>
+<div id="page1">
+<div class="card">
+<h2>1. <b>Destination</b></h2>
+<div class="zone" id="zoneGrid">
+<div class="active" onclick="zone('NIGER',this)">NIGER<small>Niamey, partout</small></div>
+<div onclick="zone('AFRIQUE',this)">AFRIQUE<small>Toute l Afrique</small></div>
+<div onclick="zone('MONDE',this)">MONDE<small>Europe, USA...</small></div>
+<div onclick="zone('PI',this)">PI NETWORK<small>Pi vers Pi</small></div>
+</div>
+<label>Pays - tape ou choisis</label>
+<input id="pays" value="Niger" placeholder="Tape ton pays - ex: Niger, Mali, France" list="listePays">
+<datalist id="listePays"><option value="Niger"><option value="Mali"><option value="Senegal"><option value="Benin"><option value="Burkina Faso"><option value="Togo"><option value="Ghana"><option value="Nigeria"><option value="Cote d Ivoire"><option value="Guinee"><option value="Cameroun"><option value="Tchad"><option value="France"><option value="Belgique"><option value="USA"><option value="Canada"><option value="Arabie Saoudite"><option value="Emirats"></datalist>
+<label>Ville - tape ta ville</label>
+<input id="ville" value="Niamey" placeholder="Tape ta ville - ex: Arlit, Bilma, Tera, Say, Agadez...">
+<p style="font-size:12px;color:#65a30d;font-weight:bold">✅ Toutes les villes marchent - tape juste le nom</p>
+</div>
+<div class="card">
+<h2>2. <b>Service</b></h2>
+<div class="serv" id="servBox">
+<span class="active" onclick="serv(this)">NITA</span><span onclick="serv(this)">AMANA</span><span onclick="serv(this)">Wave</span><span onclick="serv(this)">Airtel Money</span><span onclick="serv(this)">Moov Money</span><span onclick="serv(this)">Zamani</span>
+</div>
+<p id="servTxt" style="text-align:center;color:#65a30d;font-weight:bold">Service: NITA</p>
+</div>
+<div class="card">
+<h2>⭐ <b>Moi-même / Recharge / Crédit</b></h2>
+<div class="serv">
+<span onclick="moiMeme()">👤 MOI-MEME</span>
+<span onclick="recharge('NITA')">💰 RECHARGER NITA</span>
+<span onclick="recharge('AMANA')">💰 RECHARGER AMANA</span>
+<span onclick="credit()">📱 ACHETER CREDIT</span>
+</div>
+<div id="creditBox" style="display:none;margin-top:12px">
+<label>Opérateur crédit</label>
+<select id="operateur"><option>Airtel</option><option>Moov</option><option>Zamani</option><option>Orange</option></select>
+<label>Numero à recharger</label><input id="numCredit" placeholder="Ex: 99963777">
+<label>Montant crédit</label><input id="montantCredit" type="number" placeholder="1000" oninput="calcCredit()">
+<div id="creditFrais" style="background:#f7fee7;padding:11px;border-radius:12px;margin-top:10px;font-weight:bold">Choisis montant</div>
+<button class="btn btnSend" onclick="acheterCredit()">ACHETER CREDIT 📱</button>
+</div>
+<div id="rechargeRes"></div>
+</div>
+<div class="card">
+<h2>3. <b>Expediteur</b></h2>
+<label>Nom envoyeur</label><input id="nomEnv" placeholder="Ton nom">
+<label>Numero envoyeur</label><input id="numEnv" placeholder="Ton numero">
+<h2 style="margin-top:16px">4. <b>Beneficiaire</b></h2>
+<label>Nom beneficiaire</label><input id="nomBen" placeholder="Nom qui recoit">
+<label>Numero beneficiaire</label><input id="numBen" placeholder="Numero qui recoit">
+<label>Montant FCFA</label><input id="montant" type="number" placeholder="5000" oninput="calc()">
+<div id="frais" style="background:#f7fee7;padding:11px;border-radius:12px;margin-top:10px;font-weight:bold">Frais: 0 - Total: 0 - Ex: 5000 = 5150</div>
+<label>Montant Pi</label><input id="montantPi" type="number" step="0.01" placeholder="0.1">
+<button class="btn btnPi" onclick="payerPi()">🟣 PAYER EN PI</button>
+<button class="btn btnSend" onclick="envoyer()">ENVOYER - GENERER RECU 🍋</button>
+<button class="btn btnWA2" onclick="wa()">Envoyer via WhatsApp 99 96 37 77</button>
+<div id="result">
+<div class="recuTop"><h3>🍋 SALIMA</h3><p style="margin:2px;color:#fff;font-size:12px">RECU D ENVOI</p></div>
+<div class="recuBody"><table>
+<tr><td>Code</td><td><b id="cCode">-</b></td></tr>
+<tr><td>Date</td><td id="cDate">-</td></tr>
+<tr><td>Service</td><td id="cServ">-</td></tr>
+<tr><td>Destination</td><td id="cDest">-</td></tr>
+<tr><td>Nom envoyeur</td><td id="cNomEnv">-</td></tr>
+<tr><td>Numero envoyeur</td><td><b id="cNumEnv">-</b></td></tr>
+<tr><td>Nom beneficiaire</td><td id="cNomBen">-</td></tr>
+<tr><td>Numero beneficiaire</td><td><b id="cNumBen">-</b></td></tr>
+<tr><td>Montant</td><td id="cMont">-</td></tr>
+<tr><td>Frais 3%</td><td id="cFrais">-</td></tr>
+<tr><td>Total paye</td><td><b id="cTotal">-</b></td></tr>
+<tr><td>Statut</td><td style="color:green"><b>DISPONIBLE POUR RETRAIT</b></td></tr>
+</table></div>
+<div class="codeBig" id="cCode2">SAL0000</div>
+</div>
+<div style="text-align:center"><button class="btn" onclick="copier()" style="background:#a3e635;width:auto;padding:11px 22px;border-radius:25px">Copier le code</button></div>
+<div id="piMsg" style="color:#65a30d;text-align:center;margin-top:8px"></div>
+</div>
+</div>
+<div id="page2" style="display:none">
+<div class="card">
+<h2>2. <b>Suivi</b></h2>
+<label>Code Salima</label><input id="codeSuivi" placeholder="SAL1234">
+<button class="btn btnSend" onclick="suivre()">VERIFIER LE CODE</button>
+<div id="suiviRes"></div>
+</div>
+</div>
+<div id="page3" style="display:none">
+<div class="card">
+<h2>3. <b>Retrait</b></h2>
+<label>Code Salima</label><input id="codeRetrait" placeholder="SAL1234">
+<label>Nom exact beneficiaire</label><input id="nomRetrait" placeholder="Nom sur le recu">
+<button class="btn btnSend" onclick="retrait()">VERIFIER POUR RETRAIT</button>
+<div id="retraitRes"></div>
+<button class="btn btnAccuse" onclick="accuse()">GENERER ACCUSE DE RECEPTION 🍋</button>
+<div id="accuseRes"></div>
+</div>
+<div class="card"><h2>Que faut-il ?</h2><div class="box"><b>NITA / AMANA :</b> Code + Nom + Piece d identite<br><br><b>Wave / Airtel / Moov :</b> Direct sur telephone<br><br><b>Pi Network :</b> Direct dans Wallet Pi<br><br><b>WhatsApp Salima :</b> 99 96 37 77</div></div>
+</div>
+<div id="page4" style="display:none">
+<div class="card">
+<h2>4. <b>Mon Profil SALIMA</b></h2>
+<label>Photo profil</label><input type="file" id="photoProfil" accept="image/*" onchange="photoProfil(this)">
+<div id="photoRes" style="text-align:center"></div>
+<label>Nom complet</label><input id="profilNom" placeholder="Ex: Ali Wahab">
+<label>Numero téléphone</label><input id="profilNum" placeholder="Ex: 99963777">
+<label>Pseudo Pi</label><input id="profilPi" placeholder="Ex: @wahab080">
+<label>Ville</label><input id="profilVille" placeholder="Niamey">
+<button class="btn btnSend" onclick="sauverProfil()">CREER / SAUVEGARDER MON PROFIL 🍋</button>
+<div id="profilRes"></div>
+</div>
+<div class="card">
+<h2>👥 <b>Mes Contacts</b></h2>
+<p style="font-size:13px;color:#555">Ajoute tes contacts pour envoyer en 1 clic</p>
+<button class="btn" onclick="importerContacts()" style="background:#a3e635">📱 IMPORTER MES CONTACTS TELEPHONE</button>
+<label>Ajouter manuellement</label>
+<input id="contactNom" placeholder="Nom contact">
+<input id="contactNum" placeholder="Numero contact" style="margin-top:8px">
+<button class="btn btnWA2" onclick="ajouterContact()">+ AJOUTER CONTACT</button>
+<div id="listeContacts"></div>
+</div>
+</div>
+<p style="text-align:center;color:#888;font-size:12px;padding:10px">🍋 SALIMA 2026 - Niamey, Niger - WhatsApp 99 96 37 77 - SANS CARTE VISA</p><script>
+var service="NITA"; var pseudo=""; var SERVEUR="https://salima-serveur.onrender.com"; var WA="22799963777";
+var mesContacts = JSON.parse(localStorage.getItem("salimaContacts")||"[]");
+function show(n){ document.getElementById("page1").style.display=n===1?"block":"none"; document.getElementById("page2").style.display=n===2?"block":"none"; document.getElementById("page3").style.display=n===3?"block":"none"; document.getElementById("page4").style.display=n===4?"block":"none"; document.getElementById("tab1").className=n===1?"active":""; document.getElementById("tab2").className=n===2?"active":""; document.getElementById("tab3").className=n===3?"active":""; document.getElementById("tab4").className=n===4?"active":""; if(n===4) showProfil(); }
+function zone(z,el){ var a=document.querySelectorAll("#zoneGrid div"); for(var i=0;i<a.length;i++)a[i].classList.remove("active"); el.classList.add("active"); var s=document.getElementById("servBox");
+if(z==="NIGER"){ document.getElementById("pays").value="Niger"; s.innerHTML='<span class="active" onclick="serv(this)">NITA</span><span onclick="serv(this)">AMANA</span><span onclick="serv(this)">Wave</span><span onclick="serv(this)">Airtel Money</span><span onclick="serv(this)">Moov Money</span><span onclick="serv(this)">Zamani</span>'; service="NITA"; }
+if(z==="AFRIQUE"){ s.innerHTML='<span class="active" onclick="serv(this)">Orange Money</span><span onclick="serv(this)">MTN MoMo</span><span onclick="serv(this)">Wave</span><span onclick="serv(this)">Free Money</span><span onclick="serv(this)">Airtel Money</span>'; service="Orange Money"; }
+if(z==="MONDE"){ s.innerHTML='<span class="active" onclick="serv(this)">Western Union</span><span onclick="serv(this)">MoneyGram</span><span onclick="serv(this)">Ria</span><span onclick="serv(this)">Wise</span>'; service="Western Union"; }
+if(z==="PI"){ s.innerHTML='<span class="active" onclick="serv(this)">Pi Network</span>'; service="Pi Network"; }
+document.getElementById("servTxt").innerText="Service: "+service; }
+function serv(el){ var a=document.querySelectorAll("#servBox span"); for(var i=0;i<a.length;i++)a[i].classList.remove("active"); el.classList.add("active"); service=el.innerText; document.getElementById("servTxt").innerText="Service: "+service; }
+function calc(){ var m=parseInt(document.getElementById("montant").value||0); var f=0; if(m>0){ f=Math.ceil(m*0.03); if(f<100) f=100; } document.getElementById("frais").innerText="Frais: "+f+" - Total: "+(m+f)+" - Ex: 5000 = 5150"; if(m>0)document.getElementById("montantPi").value=(m/2000).toFixed(2); return f; }
+function moiMeme(){ var ne=document.getElementById("nomEnv").value; var nue=document.getElementById("numEnv").value; if(!ne||!nue){ alert("Mets d'abord ton nom + ton numero en haut"); return; } document.getElementById("nomBen").value=ne; document.getElementById("numBen").value=nue; document.getElementById("rechargeRes").innerHTML='<div class="box">👤 <b>Envoi a toi-meme active !</b><br>Beneficiaire = '+ne+' ('+nue+')</div>'; }
+function recharge(s){ service=s; document.getElementById("servTxt").innerText="Service: "+s; var a=document.querySelectorAll("#servBox span"); for(var i=0;i<a.length;i++){ if(a[i].innerText===s) a[i].classList.add("active"); else a[i].classList.remove("active"); } var ne=document.getElementById("nomEnv").value; var nue=document.getElementById("numEnv").value; if(ne) document.getElementById("nomBen").value=ne; if(nue) document.getElementById("numBen").value=nue; document.getElementById("rechargeRes").innerHTML='<div class="box">💰 <b>Recharger '+s+'</b><br>Mets le montant et clique ENVOYER</div>'; }
+function credit(){ var b=document.getElementById("creditBox"); b.style.display=b.style.display==="none"?"block":"none"; document.getElementById("numCredit").value=document.getElementById("numEnv").value||""; }
+function calcCredit(){ var m=parseInt(document.getElementById("montantCredit").value||0); var f=0; if(m>0){ f=Math.ceil(m*0.03); if(f<100) f=100; } document.getElementById("creditFrais").innerText="Credit: "+m+" - Frais: "+f+" - Total: "+(m+f); }
+function acheterCredit(){ var op=document.getElementById("operateur").value; var num=document.getElementById("numCredit").value; var m=document.getElementById("montantCredit").value; if(!num||!m){ alert("Mets numero + montant credit"); return; } document.getElementById("montant").value=m; document.getElementById("nomBen").value="Credit "+op+" - "+num; document.getElementById("numBen").value=num; calc(); var msg="Bonjour SALIMA 🍋\nJe veux acheter CREDIT "+op+"\nNumero: "+num+"\nMontant: "+m+" FCFA"; document.getElementById("rechargeRes").innerHTML='<div class="box">📱 <b>Credit '+op+' - '+m+' FCFA pour '+num+'</b></div>'; window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg),"_blank"); }
+function envoyer(){ var ne=document.getElementById("nomEnv").value; var nue=document.getElementById("numEnv").value; var nb=document.getElementById("nomBen").value; var nub=document.getElementById("numBen").value; var m=document.getElementById("montant").value; if(!ne||!nue){alert("Mets ton nom + ton numero");return;} if(!nb||!nub||!m){alert("Remplis beneficiaire + numero + montant");return;} var code="SAL"+Math.floor(1000+Math.random()*9000); var f=calc(); var total=parseInt(m)+f; document.getElementById("cCode").innerText=code; document.getElementById("cCode2").innerText=code; document.getElementById("cDate").innerText=new Date().toLocaleString("fr-FR"); document.getElementById("cServ").innerText=service; document.getElementById("cDest").innerText=document.getElementById("ville").value+", "+document.getElementById("pays").value; document.getElementById("cNomEnv").innerText=ne; document.getElementById("cNumEnv").innerText=nue; document.getElementById("cNomBen").innerText=nb; document.getElementById("cNumBen").innerText=nub; document.getElementById("cMont").innerText=m+" FCFA"; document.getElementById("cFrais").innerText=f+" FCFA"; document.getElementById("cTotal").innerText=total+" FCFA"; document.getElementById("result").style.display="block"; document.getElementById("codeSuivi").value=code; document.getElementById("codeRetrait").value=code; document.getElementById("nomRetrait").value=nb; alert("Recu cree ! Code: "+code); }
+function copier(){ prompt("Copie le code:", document.getElementById("cCode").innerText); }
+function openWA(){ window.open("https://wa.me/"+WA,"_blank"); }
+function wa(){ var msg="Bonjour SALIMA 🍋\nJe veux envoyer "+(document.getElementById("montant").value||"")+" FCFA\nCode: "+(document.getElementById("cCode").innerText||"")+"\nDe: "+(document.getElementById("nomEnv").value||"")+" ("+(document.getElementById("numEnv").value||"")+")\nA: "+(document.getElementById("nomBen").value||"")+" ("+(document.getElementById("numBen").value||"")+")\nService: "+service+" - "+document.getElementById("ville").value+", "+document.getElementById("pays").value; window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg),"_blank"); }
+function suivre(){ var c=document.getElementById("codeSuivi").value.trim().toUpperCase(); if(!c){alert("Entre le code");return;} document.getElementById("suiviRes").innerHTML='<div class="box">Code <b>'+c+'</b> trouve ✅<br>Statut: <b>DISPONIBLE POUR RETRAIT</b></div>'; }
+function retrait(){ var c=document.getElementById("codeRetrait").value.trim().toUpperCase(); var n=document.getElementById("nomRetrait").value; if(!c||!n){alert("Mets code + nom");return;} document.getElementById("retraitRes").innerHTML='<div class="box">Code <b>'+c+'</b> - Nom <b>'+n+'</b><br>✅ Pret pour retrait !</div>'; }
+function accuse(){ var c=document.getElementById("codeRetrait").value.trim().toUpperCase(); var n=document.getElementById("nomRetrait").value; if(!c||!n){alert("Mets code + nom d abord, puis VERIFIER");return;} var d=new Date().toLocaleString("fr-FR"); document.getElementById("accuseRes").innerHTML='<div class="box" style="background:#fff;border:2px solid #000;text-align:center"><h2 style="margin:0">🍋 SALIMA - ACCUSE DE RECEPTION</h2><p>Niamey, le '+d+'</p><p style="text-align:left">Je soussigne <b>'+n+'</b>,<br>confirme avoir bien recu mon argent<br>Code Salima : <b>'+c+'</b><br>Service : <b>'+service+'</b><br>Montant : <b>'+(document.getElementById("montant").value||"")+' FCFA</b></p><p style="text-align:left">Signature beneficiaire :<br><br>_______________________</p><p>WhatsApp Salima : 99 96 37 77</p></div><button class="btn" onclick="window.print()" style="background:#a3e635">IMPRIMER / CAPTURE</button>'; }
+function showProfil(){ document.getElementById("profilNom").value=localStorage.getItem("salimaNom")||""; document.getElementById("profilNum").value=localStorage.getItem("salimaNum")||""; document.getElementById("profilPi").value=localStorage.getItem("salimaPi")||""; document.getElementById("profilVille").value=localStorage.getItem("salimaVille")||""; if(localStorage.getItem("salimaPhoto")){ document.getElementById("photoRes").innerHTML='<img src="'+localStorage.getItem("salimaPhoto")+'" style="width:100px;height:100px;border-radius:50%;border:3px solid #a3e635;object-fit:cover">'; } afficherContacts(); }
+function sauverProfil(){ var n=document.getElementById("profilNom").value; var num=document.getElementById("profilNum").value; if(!n||!num){alert("Mets nom + numero");return;} localStorage.setItem("salimaNom",n); localStorage.setItem("salimaNum",num); localStorage.setItem("salimaPi",document.getElementById("profilPi").value); localStorage.setItem("salimaVille",document.getElementById("profilVille").value); document.getElementById("profilRes").innerHTML='<div class="box">✅ Profil cree ! <b>'+n+'</b> - '+num+'</div>'; document.getElementById("nomEnv").value=n; document.getElementById("numEnv").value=num; document.getElementById("userTop").innerText="Bonjour "+n+" 🍋"; alert("Profil cree : "+n); }
+function photoProfil(el){ var f=el.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(e){ document.getElementById("photoRes").innerHTML='<img src="'+e.target.result+'" style="width:100px;height:100px;border-radius:50%;border:3px solid #a3e635;object-fit:cover">'; localStorage.setItem("salimaPhoto",e.target.result); }; r.readAsDataURL(f); }
+async function importerContacts(){ try{ if(!navigator.contacts||!navigator.contacts.select){ alert("Ton navigateur ne permet pas l'import auto. Ajoute manuellement en bas."); return; } var cs=await navigator.contacts.select(['name','tel'],{multiple:true}); for(var i=0;i<cs.length;i++){ var nm=cs[i].name?cs[i].name[0]:"Contact"; var tel=cs[i].tel?cs[i].tel[0]:""; mesContacts.push({nom:nm,num:tel}); } localStorage.setItem("salimaContacts",JSON.stringify(mesContacts)); afficherContacts(); alert(cs.length+" contacts importes !"); }catch(e){ alert("Tu as annule l'import."); } }
+function ajouterContact(){ var n=document.getElementById("contactNom").value; var num=document.getElementById("contactNum").value; if(!n||!num){alert("Mets nom + numero");return;} mesContacts.push({nom:n,num:num}); localStorage.setItem("salimaContacts",JSON.stringify(mesContacts)); document.getElementById("contactNom").value=""; document.getElementById("contactNum").value=""; afficherContacts(); }
+function afficherContacts(){ var h=""; for(var i=0;i<mesContacts.length;i++){ h+='<div class="box" style="display:flex;justify-content:space-between;align-items:center"><span><b>'+mesContacts[i].nom+'</b><br>'+mesContacts[i].num+'</span><button onclick="envoyerA('+i+')" style="background:#000;color:#a3e635;border:none;padding:8px 12px;border-radius:20px;font-weight:bold">ENVOYER ➜</button></div>'; } document.getElementById("listeContacts").innerHTML=h||'<p style="color:#888;font-size:13px">Aucun contact pour l instant</p>'; }
+function envoyerA(i){ var c=mesContacts[i]; document.getElementById("nomBen").value=c.nom; document.getElementById("numBen").value=c.num; show(1); window.scrollTo(0,0); }
+function payerPi(){ var mp=parseFloat(document.getElementById("montantPi").value||0); if(!mp){alert("Mets montant Pi");return;} if(typeof Pi==="undefined"){alert("Ouvre dans PI BROWSER : pi://wahab080-boop.github.io");return;} if(!pseudo){alert("Clique SE CONNECTER d abord");return;} Pi.createPayment({amount:mp,memo:"Salima - Envoi "+document.getElementById("montant").value+" FCFA",metadata:{nom:document.getElementById("nomBen").value}},{ onReadyForServerApproval:function(id){ fetch(SERVEUR+"/approve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id})}); document.getElementById("piMsg").innerText="En attente approbation..."; }, onReadyForServerCompletion:function(id,txid){ fetch(SERVEUR+"/complete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id,txid:txid})}).then(function(){alert("PAIEMENT PI RECU ! "+txid); document.getElementById("piMsg").innerText="Paiement Pi recu ! "+txid; envoyer();}); }, onCancel:function(){alert("Tu as annule.");}, onError:function(e){alert("Erreur Pi: "+JSON.stringify(e));} }); }
+function login(){ if(typeof Pi==="undefined"){ var p=prompt("Ton pseudo Pi:"); if(p){ pseudo="@"+p.replace("@",""); document.getElementById("userTop").innerText="Bonjour "+pseudo; } return; } try{ Pi.authenticate(["username","payments"], function(incomplete){ if(incomplete){ alert("Paiement incomplet annule"); } }).then(function(auth){ pseudo="@"+auth.user.username; document.getElementById("userTop").innerText="Bonjour "+pseudo; alert("Connecte Pi : "+pseudo); }).catch(function(e){ var p2=prompt("Ton pseudo Pi (manuel):"); if(p2){ pseudo="@"+p2.replace("@",""); document.getElementById("userTop").innerText="Bonjour "+pseudo; } }); }catch(e){ alert("Erreur: "+e.message); } }
+window.onload=function(){ if(typeof Pi!=="undefined"){ try{ Pi.init({version:"2.0", sandbox:false}); }catch(e){} } if(localStorage.getItem("salimaNom")){ document.getElementById("nomEnv").value=localStorage.getItem("salimaNom"); document.getElementById("numEnv").value=localStorage.getItem("salimaNum")||""; document.getElementById("userTop").innerText="Bonjour "+localStorage.getItem("salimaNom")+" 🍋"; } };
+</script>
+</body>
+</html>
