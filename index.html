@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🍋 SALIMA</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f2f2f2}
+header{background:#000;padding:34px 14px 16px;text-align:center;border-bottom:5px solid #a3e635}
+header h1{margin:0;color:#a3e635;font-size:34px}header p{color:#fff}
+header button{border:none;padding:11px 14px;border-radius:25px;font-weight:bold;margin:3px}
+#btnLogin{background:#a3e635}
+.lang button{background:#222;color:#fff;padding:8px 12px}
+.lang button.active{background:#a3e635;color:#000}
+.banner{background:#a3e635;margin:12px;border-radius:16px;padding:13px;text-align:center;font-weight:bold}
+.card{background:#fff;margin:12px;padding:16px;border-radius:18px}
+label{display:block;margin-top:12px;font-weight:bold;font-size:13px}
+input,select{width:100%;padding:13px;margin-top:5px;border:1px solid #ddd;border-radius:12px;font-size:16px}
+.serv{display:flex;gap:8px;flex-wrap:wrap}
+.serv span{border:2px solid #eee;padding:10px 14px;border-radius:25px;font-weight:bold;font-size:13px}
+.serv span.active{background:#a3e635}
+.btn{width:100%;padding:15px;margin-top:12px;border:none;border-radius:14px;font-size:16px;font-weight:bold}
+.btnSend{background:#000;color:#a3e635}.btnWA{background:#25D366;color:#fff}
+.btnSMS{background:#007bff;color:#fff}.btnPrint{background:#333;color:#fff}
+.tabs{display:flex;gap:6px;margin:12px}
+.tabs button{flex:1;padding:12px 2px;border:none;border-radius:14px;font-weight:bold;background:#ddd;font-size:13px}
+.tabs button.active{background:#000;color:#a3e635}
+#result{display:none;border:2px solid #a3e635;border-radius:16px;margin-top:14px;overflow:hidden;background:#fff}
+.recuTop{background:#000;color:#a3e635;padding:14px;text-align:center}
+.recuBody{padding:14px}.recuBody table{width:100%}
+.recuBody td{padding:6px 0;border-bottom:1px dashed #ddd}
+.codeBig{background:#a3e635;text-align:center;padding:12px;font-size:26px;font-weight:bold}
+.box{border:2px dashed #a3e635;background:#f7fee7;border-radius:14px;padding:12px;margin-top:10px}
+.carte{background:linear-gradient(135deg,#000,#65a30d,#a3e635);border-radius:20px;padding:18px;color:#fff}
+.soldeBox{background:#000;color:#fff;border-radius:18px;padding:16px;text-align:center}
+#loginPage{min-height:100vh;background:#fff;padding:40px 22px;text-align:center}
+.pinDots{font-size:34px;letter-spacing:14px;margin:14px 0;color:#65a30d}
+.clavier{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:300px;margin:16px auto}
+.clavier button{padding:18px;font-size:24px;font-weight:bold;border:none;border-radius:50%;background:#f2f2f2}
+.clavier button:active{background:#a3e635}
+.lien{color:#65a30d;font-weight:bold;background:none;border:none;font-size:15px;margin:8px}
+</style></head><body>
+<div id="loginPage">
+<div style="font-size:70px">🍋</div>
+<h1 style="color:#65a30d;margin:0">SALIMA</h1>
+<p>Envoi Argent - Niger, Afrique, Monde, Pi</p>
+<label style="text-align:left">Numero de telephone</label>
+<div style="display:flex;gap:8px">
+<input value="🇳🇪 +227" style="width:110px;text-align:center" readonly>
+<input id="loginNum" placeholder="99 96 37 77" inputmode="tel"></div>
+<label style="text-align:left">Nom complet (premiere fois)</label>
+<input id="loginNom" placeholder="Ali Abdoulwahab">
+<p><b>Code secret 4 chiffres</b></p>
+<div class="pinDots" id="pinDots">○ ○ ○ ○</div>
+<div class="clavier" id="clavier"></div>
+<button class="btn btnSend" onclick="seConnecter()">Se connecter</button>
+<button class="lien" onclick="oublie()">Code oublie ?</button>
+<button class="lien" onclick="window.open('https://wa.me/22799963777')">Aide ?</button>
+<p>Pas encore de compte ?<br>
+<button class="lien" onclick="creerCompte()">Creer un compte SALIMA</button></p>
+<button class="lien" style="color:#888" onclick="entrer()">Continuer sans compte</button>
+</div>
+<div id="app" style="display:none">
+<header><h1>🍋 SALIMA</h1><p id="userTop">Envoi Argent - Niger, Afrique, Monde, Pi</p>
+<div class="lang">
+<button id="langFr" class="active" onclick="langue('fr')">🇫🇷 Français</button>
+<button id="langEn" onclick="langue('en')">🇬🇧 English</button>
+<button id="langAr" onclick="langue('ar')">🇸🇦 العربية</button></div>
+<button id="btnLogin">🟣 PI</button>
+<button onclick="window.open('https://wa.me/22799963777')">WhatsApp 99 96 37 77</button>
+<button onclick="deconnecter()" style="background:#fff">🚪 Sortir</button></header>
+<div class="banner">🍋 Envoie - Recharge - Credit - Carte Visa - Frais 3%</div><div class="card"><div class="soldeBox">
+<p style="margin:0;opacity:.8">💰 Solde SALIMA TRANSFERT</p>
+<h2 style="margin:6px 0;color:#a3e635" id="soldeTxt">0 FCFA</h2>
+<button class="btn" style="background:#a3e635" onclick="rechargerSolde()">➕ RECHARGER MON SOLDE</button>
+<button class="btn" style="background:#25D366;color:#fff" onclick="entrerCode()">🎟️ ENTRER CODE RECHARGE</button>
+<button class="btn" style="background:#fff" onclick="retirerSolde()">💵 RETIRER / CASH OUT</button>
+<p style="font-size:12px;opacity:.7">Paie par NITA / Amana / Airtel Money : 99 96 37 77<br>Ali t'envoie ton code, tu l'entres ici, solde augmente ✅</p>
+</div></div>
+<div class="card"><h2>💳 Carte Virtuelle SALIMA TRANSFERT</h2>
+<div class="carte">
+<div style="display:flex;justify-content:space-between">
+<b>🍋 SALIMA TRANSFERT</b><b style="background:#fff;color:#000;padding:4px 10px;border-radius:8px">VISA</b></div>
+<p style="font-size:12px;opacity:.8">Carte Virtuelle</p>
+<p style="font-size:20px;letter-spacing:3px;font-weight:bold">•••• •••• •••• 3777</p>
+<div style="display:flex;justify-content:space-between;font-size:13px">
+<span>TITULAIRE<br><b id="nomCarte">ALI ABDOULWAHAB</b></span>
+<span>EXPIRE<br><b>12/29</b></span><span>CVV<br><b>•••</b></span></div>
+<p>Solde Carte<br><b style="font-size:20px">0 FCFA</b></p></div>
+<button class="btn btnSend" onclick="demanderCarte()">💳 DEMANDER MA CARTE</button>
+<button class="btn" style="background:#a3e635" onclick="rechargerCarte()">💰 RECHARGER CARTE</button>
+<button class="btn" style="background:#fff;border:2px solid #ddd" onclick="voirCarte()">👁️ VOIR NUMERO</button>
+</div>
+<div class="tabs">
+<button id="tab1" class="active" onclick="show(1)">1.ENVOYER</button>
+<button id="tab5" onclick="show(5)">2.CREDIT</button>
+<button id="tab2" onclick="show(2)">3.SUIVI</button>
+<button id="tab3" onclick="show(3)" style="display:none">RETR.</button>
+<button id="tab4" onclick="show(4)">4.PROFIL</button></div>
+<div id="page1">
+<div class="card"><h2>1. Destination</h2>
+<div class="serv" id="zoneBox">
+<span class="active" onclick="zone('NIGER',this)">🇳🇪 NIGER</span>
+<span onclick="zone('AFRIQUE',this)">🌍 AFRIQUE</span>
+<span onclick="zone('MONDE',this)">🌎 MONDE</span>
+<span onclick="zone('PI',this)">🟣 PI NETWORK</span></div>
+<label>Pays</label><select id="pays" onchange="villes()"><option>Niger</option></select>
+<label>Ville</label><select id="ville"></select></div>
+<div class="card"><h2>2. Service</h2>
+<div class="serv" id="servBox"></div>
+<p id="servTxt" style="text-align:center;font-weight:bold;color:green">Service: NITA</p></div>
+<div class="card"><h2>3. Expediteur</h2>
+<label>Nom complet</label>
+<input id="nomEnv" placeholder="Ali Abdoulwahab" oninput="majCarte()">
+<label>Telephone</label><input id="numEnv" placeholder="99963777" inputmode="tel">
+<label>Piece</label>
+<select id="piece"><option>Carte d'identite</option><option>Passeport</option><option>Permis</option></select>
+<label>Numero piece</label><input id="numPiece"></div>
+<div class="card"><h2>4. Beneficiaire</h2>
+<button class="btn" style="background:#a3e635;margin-top:0" onclick="contacts()">📱 CHOISIR DANS MES CONTACTS</button>
+<label>Nom beneficiaire</label><input id="nomBen" placeholder="Awal Maman Sani">
+<label>Telephone WhatsApp</label><input id="numBen" placeholder="94XXXXXX" inputmode="tel">
+<label>Motif</label>
+<select id="motif"><option>Famille</option><option>Aide</option><option>Commerce</option><option>Sante</option><option>Autre</option></select></div><div class="card"><h2>5. Montant</h2>
+<label>Montant FCFA</label>
+<input id="montant" type="number" value="5000" oninput="calcul()">
+<label>Devise reception</label>
+<select id="devise"><option>FCFA</option><option>EUR</option><option>USD</option><option>NGN</option><option>PI</option></select>
+<label>Payer avec</label>
+<select id="payerAvec"><option>Mon solde SALIMA</option>
+<option>Cash / NITA / Amana / Airtel Money</option><option>Pi</option></select>
+<div class="box" id="boxCalc"></div>
+<button class="btn btnSend" id="tEnvoyer" onclick="envoyer()">ENVOYER MAINTENANT 🍋</button>
+<div id="result">
+<div class="recuTop"><h2 style="margin:0">🍋 SALIMA TRANSFERT</h2><small>Recu d'envoi</small></div>
+<div class="codeBig" id="cCode"></div>
+<div class="recuBody"><table>
+<tr><td>Date</td><td style="text-align:right" id="cDate"></td></tr>
+<tr><td>Service</td><td style="text-align:right" id="cServ"></td></tr>
+<tr><td>Destination</td><td style="text-align:right" id="cDest"></td></tr>
+<tr><td>Envoyeur</td><td style="text-align:right" id="cNomEnv"></td></tr>
+<tr><td>Beneficiaire</td><td style="text-align:right" id="cNomBen"></td></tr>
+<tr><td>Telephone</td><td style="text-align:right" id="cNumBen"></td></tr>
+<tr><td>Montant</td><td style="text-align:right" id="cMont"></td></tr>
+<tr><td>Frais 3%</td><td style="text-align:right" id="cFrais"></td></tr>
+<tr><td><b>TOTAL</b></td><td style="text-align:right"><b id="cTotal"></b></td></tr>
+</table>
+<p style="text-align:center;color:green;font-weight:bold">✅ DISPONIBLE POUR RETRAIT</p>
+<button class="btn btnWA" onclick="whatsappBen()">💬 ENVOYER RECU AU BENEFICIAIRE</button>
+<button class="btn btnSMS" onclick="smsBen()">📩 ENVOYER PAR SMS</button>
+<button class="btn btnPrint" onclick="imprimer()">🖨️ IMPRIMER RECU</button>
+</div></div></div></div>
+<div id="page5" style="display:none">
+<div class="card"><h2>📱 Credit & Forfaits</h2>
+<div class="serv" id="opBox">
+<span class="active" onclick="operateur('AIRTEL',this)">AIRTEL</span>
+<span onclick="operateur('MOOV',this)">MOOV</span>
+<span onclick="operateur('ZAMANI',this)">ZAMANI</span>
+<span onclick="operateur('NIGER TELECOM',this)">NIGER TELECOM</span></div>
+<button class="btn" style="background:#a3e635" onclick="contactsCredit()">📱 CHOISIR DANS MES CONTACTS</button>
+<label>Numero a recharger</label>
+<input id="numCredit" placeholder="99 96 37 77" inputmode="tel">
+<label>Type</label>
+<select id="typeCredit" onchange="forfaits()">
+<option>Credit</option><option>Forfait Internet</option>
+<option>Forfait Appel</option><option>Mixte</option></select>
+<label>Montant / Forfait</label><select id="montantCredit"></select>
+<label>Payer avec</label>
+<select id="payerCredit"><option>Mon solde SALIMA</option>
+<option>Cash / NITA / Amana</option></select>
+<button class="btn btnSend" onclick="acheterCredit()">ACHETER 🍋</button>
+<div id="creditRes"></div></div></div>
+<div id="page2" style="display:none">
+<div class="card"><h2>🔍 Suivi d'envoi</h2>
+<label>Code de retrait</label><input id="codeSuivi" placeholder="SAL1234">
+<button class="btn btnSend" onclick="suivi()">VERIFIER</button>
+<div id="suiviRes"></div></div>
+<div class="card"><h2>💵 Retrait</h2>
+<label>Code de retrait</label><input id="codeRetrait" placeholder="SAL1234">
+<button class="btn" style="background:#a3e635" onclick="retrait()">VERIFIER RETRAIT</button>
+<div id="retraitRes"></div></div></div>
+<div id="page3" style="display:none"></div><div id="page4" style="display:none">
+<div class="card"><h2>👤 Mon Profil</h2><div id="profilBox"></div>
+<button class="btn" style="background:#a3e635" onclick="rechargerSolde()">➕ RECHARGER MON SOLDE</button>
+<button class="btn" style="background:#25D366;color:#fff" onclick="entrerCode()">🎟️ ENTRER CODE RECHARGE</button>
+<button class="btn" style="background:#fff;border:2px solid #ddd" onclick="retirerSolde()">💵 RETIRER MON SOLDE</button>
+</div>
+<div class="card"><h2>📋 Mes envois</h2><div id="mesEnvois">Aucun envoi</div></div>
+<div class="card"><h2>📱 Mes recharges credit</h2><div id="mesRecharges">Aucune recharge</div></div>
+<div class="card"><h2>🎟️ Mes codes recharge utilises</h2><div id="mesCodes">Aucun code</div></div>
+</div>
+<div class="card"><button class="btn" style="background:#000;color:#a3e635" onclick="admin()">🔐 ADMIN ALI</button>
+<div id="adminZone" style="display:none">
+<button class="btn" style="background:#a3e635" onclick="genererCode()">🎟️ GENERER CODE RECHARGE CLIENT</button>
+<button class="btn" style="background:#25D366;color:#fff" onclick="ajouterSoldeAdmin()">➕ AJOUTER SOLDE A MON TELEPHONE</button>
+<h3>📋 Tous les envois (ce telephone)</h3><div id="historique">Aucun envoi</div>
+</div></div>
+<div style="text-align:center;padding:18px;color:#666">
+🍋 SALIMA TRANSFERT<br>Niamey, Niger - WhatsApp 99 96 37 77</div>
+</div><script>
+function $(i){return document.getElementById(i)}
+var service="NITA",zoneAct="NIGER",adminOK=false,pin="",compte=null,op="AIRTEL";
+var solde=+localStorage.getItem("salimaSolde")||0;
+var codesUtilises=JSON.parse(localStorage.getItem("salimaCodes")||"[]");
+function majSolde(){$("soldeTxt").innerText=solde.toLocaleString()+" FCFA";
+localStorage.setItem("salimaSolde",solde)}
+function controle(m){return ((m*7+3777)%9000)+1000}
+function genererCode(){
+var m=prompt("Montant du code recharge FCFA ?\nEx: 1000, 5000, 10000","5000");
+if(!m||+m<=0)return;m=+m;
+var code="SALIMA-"+m+"-"+controle(m);
+prompt("Copie ce code et envoie au client sur WhatsApp :",code);
+window.open("https://wa.me/?text="+encodeURIComponent(
+"🍋 SALIMA TRANSFERT\nTon code recharge: "+code+
+"\nMontant: "+m.toLocaleString()+" FCFA"+
+"\nOuvre SALIMA, clique ENTRER CODE RECHARGE"))}
+function entrerCode(){
+var c=prompt("Entre ton code recharge\nEx: SALIMA-5000-1234");
+if(!c)return;c=c.trim().toUpperCase();
+var p=c.split("-");
+if(p.length!==3||p[0]!=="SALIMA")return alert("Code faux ❌\nFormat: SALIMA-5000-1234");
+var m=+p[1];
+if(!m||+p[2]!==controle(m))return alert("Code faux ❌ Demande a Ali 99 96 37 77");
+if(codesUtilises.indexOf(c)>-1)return alert("Code deja utilise ❌");
+codesUtilises.push(c);
+localStorage.setItem("salimaCodes",JSON.stringify(codesUtilises));
+solde+=m;majSolde();
+alert("✅ Recharge reussie !\n+"+m.toLocaleString()+" FCFA\nNouveau solde: "+solde.toLocaleString()+" FCFA 🍋")}
+function ajouterSoldeAdmin(){
+var m=prompt("Ajouter combien a ton solde ?","5000");if(!m)return;
+solde+=+m;majSolde();alert("Solde: "+solde.toLocaleString()+" FCFA ✅")}
+function rechargerSolde(){var m=prompt("Montant recharge solde FCFA ?","5000");
+if(!m)return;
+window.open("https://wa.me/22799963777?text="+encodeURIComponent(
+"🍋 SALIMA TRANSFERT\nRecharge solde: "+m+" FCFA\nNom: "+($("nomEnv").value||"")+
+"\nNumero: "+($("numEnv").value||"")+
+"\nJe paie par NITA/Amana/Airtel Money 99 96 37 77"));
+alert("1. Envoie "+m+" FCFA a 99 96 37 77\n2. Ali te donne ton code SALIMA-...\n3. Clique ENTRER CODE RECHARGE 🍋")}
+function retirerSolde(){var m=prompt("Montant retrait FCFA ? Solde: "+solde,"1000");
+if(!m)return;if(+m>solde)return alert("Solde insuffisant ❌");
+window.open("https://wa.me/22799963777?text="+encodeURIComponent(
+"🍋 SALIMA TRANSFERT\nRetrait solde: "+m+" FCFA\nNom: "+($("nomEnv").value||"")))}
+[1,2,3,4,5,6,7,8,9,"",0,"⌫"].forEach(function(n){
+var b=document.createElement("button");b.innerText=n;
+b.onclick=function(){
+if(n==="⌫")pin=pin.slice(0,-1);
+else if(n!==""&&pin.length<4)pin+=n;
+$("pinDots").innerText=[0,1,2,3].map(function(i){
+return i<pin.length?"●":"○"}).join(" ")};
+$("clavier").appendChild(b)});
+function entrer(){$("loginPage").style.display="none";
+$("app").style.display="block";window.scrollTo(0,0);majSolde()}
+function creerCompte(){
+var num=$("loginNum").value.replace(/\D/g,""),nom=$("loginNom").value.trim();
+if(num.length<8)return alert("Ecris ton numero 8 chiffres");
+if(!nom)return alert("Ecris ton nom complet");
+if(pin.length!==4)return alert("Choisis ton code secret 4 chiffres");
+localStorage.setItem("salimaCompte",JSON.stringify({num:num,nom:nom,pin:pin}));
+alert("Compte cree ✅ Bienvenue "+nom+" 🍋");seConnecter()}
+function seConnecter(){
+var c=JSON.parse(localStorage.getItem("salimaCompte")||"null");
+if(!c)return alert("Pas de compte.\nClique Creer un compte SALIMA");
+var num=$("loginNum").value.replace(/\D/g,"");
+if(num&&num!==c.num)return alert("Numero different du compte");
+if(pin!==c.pin)return alert("Code secret faux ❌");
+compte=c;entrer();
+$("userTop").innerText="Bienvenue "+c.nom+" 🍋";
+$("nomEnv").value=c.nom;$("numEnv").value=c.num;
+$("numCredit").value=c.num;majCarte();
+$("profilBox").innerHTML='<div class="box">🍋 <b>'+c.nom+'</b><br>📱 +227 '+c.num+'</div>'}
+function deconnecter(){pin="";$("pinDots").innerText="○ ○ ○ ○";
+$("app").style.display="none";$("loginPage").style.display="block"}
+function oublie(){window.open("https://wa.me/22799963777?text="+
+encodeURIComponent("🍋 SALIMA TRANSFERT\nJ'ai oublie mon code secret\nNumero: "+$("loginNum").value))}
+var DATA={
+NIGER:{pays:["Niger"],villes:{Niger:["Niamey","Maradi","Zinder","Agadez","Tahoua","Dosso","Diffa","Tillaberi","Autre"]},
+services:["NITA","AMANA","AIRTEL","MOOV","WAVE","ZAMANI"]},
+AFRIQUE:{pays:["Mali","Burkina Faso","Senegal","Cote d'Ivoire","Benin","Togo","Nigeria","Ghana","Cameroun","Guinee"],
+villes:{Mali:["Bamako","Sikasso","Kayes"],"Burkina Faso":["Ouagadougou","Bobo-Dioulasso"],
+Senegal:["Dakar","Thies"],"Cote d'Ivoire":["Abidjan","Bouake"],Benin:["Cotonou","Porto-Novo"],
+Togo:["Lome"],Nigeria:["Lagos","Abuja","Kano"],Ghana:["Accra","Kumasi"],
+Cameroun:["Douala","Yaounde"],Guinee:["Conakry"]},
+services:["ORANGE MONEY","WAVE","MTN","MOOV","AIRTEL","WESTERN UNION","RIA"]},
+MONDE:{pays:["France","Belgique","Italie","Espagne","Allemagne","USA","Canada","Turquie","Dubai","Chine"],
+villes:{France:["Paris","Lyon","Marseille"],Belgique:["Bruxelles"],Italie:["Rome","Milan"],
+Espagne:["Madrid","Barcelone"],Allemagne:["Berlin"],USA:["New York","Washington"],
+Canada:["Montreal","Toronto"],Turquie:["Istanbul"],Dubai:["Dubai"],Chine:["Guangzhou","Pekin"]},
+services:["WESTERN UNION","MONEYGRAM","RIA","VIREMENT","WAVE"]},
+PI:{pays:["Pi Network"],villes:{"Pi Network":["Wallet Pi"]},
+services:["PI WALLET","PI P2P"]}};
+function zone(z,el){zoneAct=z;
+document.querySelectorAll("#zoneBox span").forEach(function(s){s.classList.remove("active")});
+el.classList.add("active");
+$("pays").innerHTML=DATA[z].pays.map(function(p){return "<option>"+p+"</option>"}).join("");
+villes();
+$("servBox").innerHTML=DATA[z].services.map(function(s){
+return '<span onclick="serv(\''+s+'\',this)">'+s+'</span>'}).join("");
+serv(DATA[z].services[0],$("servBox").children[0])}
+function villes(){var p=$("pays").value;
+$("ville").innerHTML=(DATA[zoneAct].villes[p]||["Autre"]).map(function(v){
+return "<option>"+v+"</option>"}).join("")}
+function serv(s,el){service=s;
+document.querySelectorAll("#servBox span").forEach(function(x){x.classList.remove("active")});
+if(el)el.classList.add("active");$("servTxt").innerText="Service: "+s}
+function calcul(){var m=+$("montant").value||0,f=Math.round(m*0.03);
+$("boxCalc").innerHTML="Montant: <b>"+m.toLocaleString()+" FCFA</b><br>"+
+"Frais 3%: <b>"+f.toLocaleString()+" FCFA</b><br>"+
+"TOTAL: <b>"+(m+f).toLocaleString()+" FCFA</b>"}
+function show(n){[1,2,3,4,5].forEach(function(i){
+$("page"+i).style.display=i===n?"block":"none";
+$("tab"+i).classList.toggle("active",i===n)});
+window.scrollTo(0,0);
+if(n===4)afficherMes()}
+function admin(){
+if(adminOK){$("adminZone").style.display="none";adminOK
